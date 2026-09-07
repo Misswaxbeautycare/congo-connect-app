@@ -10,6 +10,7 @@ import '../services/community_listing_service.dart';
 import '../models/property.dart';
 import '../services/property_service.dart';
 import 'manage_users_tab.dart';
+import 'edit_shop_page.dart';
 
 class AdminPage extends StatefulWidget {
   const AdminPage({super.key});
@@ -476,6 +477,16 @@ class _AllShopsTab extends StatelessWidget {
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    IconButton(
+                      icon: const Icon(Icons.edit_outlined, color: Color(0xFF0057B8)),
+                      tooltip: 'Modifier cette boutique',
+                      onPressed: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => EditShopPage(shop: shop)),
+                        );
+                        onChanged();
+                      },
+                    ),
                     IconButton(
                       icon: Icon(
                         shop.isPremium ? Icons.star : Icons.star_border,

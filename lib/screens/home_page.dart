@@ -26,6 +26,7 @@ import 'my_appointments_page.dart';
 import 'properties_page.dart';
 import 'favorites_page.dart';
 import 'chat_list_page.dart';
+import 'account_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -157,6 +158,10 @@ class _HomePageState extends State<HomePage> {
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const ChatListPage()),
                 );
+              } else if (value == 'account') {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AccountPage()),
+                );
               } else if (value == 'admin') {
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const AdminPage()),
@@ -208,6 +213,13 @@ class _HomePageState extends State<HomePage> {
                 child: ListTile(
                   leading: Icon(Icons.chat_bubble_outline),
                   title: Text('Messages'),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'account',
+                child: ListTile(
+                  leading: Icon(Icons.person_outline),
+                  title: Text('Mon compte'),
                 ),
               ),
               if (AdminConfig.isAdmin(supabase.auth.currentUser?.email))

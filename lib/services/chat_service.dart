@@ -1,5 +1,6 @@
 import '../main.dart';
 import '../models/chat_conversation.dart';
+import 'notification_service.dart';
 
 class ChatService {
   /// Récupère (ou crée) la conversation entre l'utilisateur connecté et
@@ -66,5 +67,29 @@ class ChatService {
       'last_message': content,
       'last_message_at': DateTime.now().toIso8601String(),
     }).eq('id', conversationId);
+
+    // Notifier l'autre participant de la conversation (client ou commerçant).
+    try {
+      final convo = await supabase
+          .from('conversations')
+          .select('client_id, shop_id, shops(owner_id, name)')
+          .eq('id', conversationId)
+          .single();
+      final clientId = convo['client_id'] as String?;
+      final ownerId = (convo['shops'] as Map?)?['owner_id'] as String?;
+      final shopName = (convo['shops'] as Map?)?['name'] as String? ?? 'la boutique';
+      final recipientId = userId == clientId ? ownerId : clientId;
+      if (recipientId != null && recipientId != userId) {
+        await NotificationService.notifyUser(
+          userId: recipientId,
+          title: 'Nouveau message',
+          body: userId == clientId
+              ? 'Un client vous a écrit sur $shopName : "$content"'
+              : '$shopName vous a répondu : "$content"',
+        );
+      }
+    } catch (_) {
+      // La notification est un bonus ; on n'interrompt jamais l'envoi du message pour ça.
+    }
   }
 }
