@@ -12,6 +12,7 @@ import '../services/property_service.dart';
 import 'manage_users_tab.dart';
 import 'reports_tab.dart';
 import 'edit_shop_page.dart';
+import '../widgets/verification_document_preview.dart';
 
 class AdminPage extends StatefulWidget {
   const AdminPage({super.key});
@@ -349,28 +350,7 @@ class _PendingShopsTab extends StatelessWidget {
                     ),
                     if (shop.certificationDocumentUrl != null) ...[
                       const SizedBox(height: 8),
-                      GestureDetector(
-                        onTap: () => showDialog(
-                          context: context,
-                          builder: (_) => Dialog(
-                            child: InteractiveViewer(
-                              child: Image.network(shop.certificationDocumentUrl!),
-                            ),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
-                              child: Image.network(shop.certificationDocumentUrl!,
-                                  width: 44, height: 44, fit: BoxFit.cover),
-                            ),
-                            const SizedBox(width: 8),
-                            const Text('Document de vérification (toucher pour agrandir)',
-                                style: TextStyle(fontSize: 12.5, color: Color(0xFF0057B8))),
-                          ],
-                        ),
-                      ),
+                      VerificationDocumentPreview(stored: shop.certificationDocumentUrl!),
                     ],
                     const SizedBox(height: 10),
                     Row(

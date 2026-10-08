@@ -34,4 +34,35 @@ class ImageUploadService {
 
     return supabase.storage.from(bucket).getPublicUrl(fileName);
   }
+
+  // ----- Documents de vérification: bucket PRIVÉ (jamais d'URL publique) -----
+  static const String documentsBucket = 'documents-verification';
+
+  /// Envoie un document dans le bucket privé, dans le dossier de l'utilisateur.
+  /// Retourne le CHEMIN de stockage (pas une URL publique).
+  static Future<String?> uploadPrivateDocument(XFile file) async {
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) return null;
+    final bytes = await file.readAsBytes();
+    final ext = file.path.split('.').last.toLowerCase();
+    final path = '$userId/${DateTime.now().millisecondsSinceEpoch}.$ext';
+    await supabase.storage.from(documentsBucket).uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(contentType: 'image/$ext', upsert: false),
+        );
+    return path;
+  }
+
+  /// Transforme la valeur enregistrée en URL affichable (temporaire si privé).
+  /// Les anciennes valeurs (URL http) sont renvoyées telles quelles.
+  static Future<String?> resolveDocumentUrl(String? stored) async {
+    if (stored == null || stored.isEmpty) return null;
+    if (stored.startsWith('http')) return stored;
+    try {
+      return await supabase.storage.from(documentsBucket).createSignedUrl(stored, 300);
+    } catch (_) {
+      return null;
+    }
+  }
 }

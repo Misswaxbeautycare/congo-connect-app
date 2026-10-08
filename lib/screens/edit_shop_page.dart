@@ -108,7 +108,7 @@ class _EditShopPageState extends State<EditShopPage> {
     if (file == null) return;
     setState(() => _uploadingDocument = true);
     try {
-      final url = await ImageUploadService.uploadImage(file, folder: 'documents');
+      final url = await ImageUploadService.uploadPrivateDocument(file);
       setState(() => _certificationDocumentUrl = url);
     } catch (e) {
       if (mounted) {

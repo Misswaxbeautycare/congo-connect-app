@@ -73,6 +73,19 @@ class ModerationService {
 
   /// Supprime définitivement le compte de l'utilisateur connecté et ses données.
   static Future<void> deleteMyAccount() async {
+    final uid = supabase.auth.currentUser?.id;
+    if (uid != null) {
+      try {
+        final files = await supabase.storage.from('documents-verification').list(path: uid);
+        if (files.isNotEmpty) {
+          await supabase.storage
+              .from('documents-verification')
+              .remove(files.map((f) => '$uid/${f.name}').toList());
+        }
+      } catch (_) {
+        // On continue: la suppression du compte ne doit pas être bloquée par ça.
+      }
+    }
     await supabase.rpc('delete_my_account');
   }
 }
