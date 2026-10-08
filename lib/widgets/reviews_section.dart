@@ -3,6 +3,7 @@ import '../main.dart';
 import '../models/review.dart';
 import '../services/review_service.dart';
 import '../screens/login_page.dart';
+import 'report_dialog.dart';
 
 class ReviewsSection extends StatefulWidget {
   final String shopId;
@@ -136,14 +137,25 @@ class _ReviewsSectionState extends State<ReviewsSection> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
-                          children: List.generate(
-                            5,
-                            (i) => Icon(
-                              i < r.rating ? Icons.star : Icons.star_border,
-                              size: 15,
-                              color: const Color(0xFFF39C12),
+                          children: [
+                            ...List.generate(
+                              5,
+                              (i) => Icon(
+                                i < r.rating ? Icons.star : Icons.star_border,
+                                size: 15,
+                                color: const Color(0xFFF39C12),
+                              ),
                             ),
-                          ),
+                            const Spacer(),
+                            if (r.userId != supabase.auth.currentUser?.id)
+                              InkWell(
+                                onTap: () => showReportDialog(context, itemType: 'review', itemId: r.id),
+                                child: const Padding(
+                                  padding: EdgeInsets.all(4),
+                                  child: Icon(Icons.flag_outlined, size: 16, color: Colors.black38),
+                                ),
+                              ),
+                          ],
                         ),
                         if (r.comment != null && r.comment!.isNotEmpty)
                           Padding(

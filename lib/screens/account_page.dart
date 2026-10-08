@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../services/image_upload_service.dart';
+import '../services/moderation_service.dart';
 import 'login_page.dart';
 
 class AccountPage extends StatefulWidget {
@@ -100,6 +101,41 @@ class _AccountPageState extends State<AccountPage> {
       setState(() => _passwordMessage = 'Erreur : impossible de modifier le mot de passe.');
     } finally {
       if (mounted) setState(() => _savingPassword = false);
+    }
+  }
+
+  Future<void> _deleteAccount() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Supprimer mon compte ?'),
+        content: const Text(
+          'Cette action est définitive. Votre compte, vos boutiques, vos annonces, '
+          'vos messages et vos avis seront supprimés. Elle ne peut pas être annulée.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Supprimer définitivement', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await ModerationService.deleteMyAccount();
+      await supabase.auth.signOut();
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const LoginPage()),
+        (route) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible de supprimer le compte pour le moment. Réessaie plus tard.')),
+      );
     }
   }
 
@@ -217,6 +253,15 @@ class _AccountPageState extends State<AccountPage> {
                     onPressed: _logout,
                     icon: const Icon(Icons.logout, color: Colors.red),
                     label: const Text('Se déconnecter', style: TextStyle(color: Colors.red)),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton(
+                    onPressed: _deleteAccount,
+                    child: const Text('Supprimer mon compte',
+                        style: TextStyle(color: Colors.black45, fontSize: 13)),
                   ),
                 ),
               ],

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../models/chat_conversation.dart';
 import '../services/chat_service.dart';
+import '../services/moderation_service.dart';
+import '../widgets/report_dialog.dart';
 
 class ChatConversationPage extends StatefulWidget {
   final String conversationId;
@@ -29,6 +31,34 @@ class _ChatConversationPageState extends State<ChatConversationPage> {
     _future = ChatService.getMessages(widget.conversationId);
   }
 
+  Future<void> _blockOtherUser() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Bloquer cet utilisateur ?'),
+        content: const Text(
+          'Vous ne verrez plus cette conversation et cette personne ne pourra plus vous notifier.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Bloquer', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    final otherId = await ChatService.getOtherParticipantId(widget.conversationId);
+    if (otherId == null) return;
+    await ModerationService.blockUser(otherId);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Utilisateur bloqué.')),
+    );
+    Navigator.of(context).pop();
+  }
+
   Future<void> _send() async {
     final text = _controller.text.trim();
     if (text.isEmpty || _sending) return;
@@ -54,7 +84,24 @@ class _ChatConversationPageState extends State<ChatConversationPage> {
   Widget build(BuildContext context) {
     final myId = supabase.auth.currentUser?.id;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(
+        title: Text(widget.title),
+        actions: [
+          PopupMenuButton<String>(
+            onSelected: (value) async {
+              if (value == 'report') {
+                await showReportDialog(context, itemType: 'user', itemId: widget.conversationId);
+              } else if (value == 'block') {
+                await _blockOtherUser();
+              }
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'report', child: Text('Signaler cette conversation')),
+              PopupMenuItem(value: 'block', child: Text('Bloquer cet utilisateur')),
+            ],
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(

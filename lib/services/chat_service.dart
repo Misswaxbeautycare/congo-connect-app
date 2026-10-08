@@ -1,6 +1,7 @@
 import '../main.dart';
 import '../models/chat_conversation.dart';
 import 'notification_service.dart';
+import 'moderation_service.dart';
 
 class ChatService {
   /// Récupère (ou crée) la conversation entre l'utilisateur connecté et
@@ -38,13 +39,36 @@ class ChatService {
 
     final response = await supabase
         .from('conversations')
-        .select('*, shops(name, cover_url)')
+        .select('*, shops(name, cover_url, owner_id)')
         .or(orFilter)
         .order('last_message_at', ascending: false);
 
+    final blocked = await ModerationService.getBlockedIds();
     return (response as List)
-        .map((item) => ChatConversation.fromMap(item as Map<String, dynamic>))
+        .cast<Map<String, dynamic>>()
+        .where((item) {
+          final clientId = item['client_id'] as String?;
+          final ownerId = (item['shops'] as Map?)?['owner_id'] as String?;
+          final otherId = userId == clientId ? ownerId : clientId;
+          return otherId == null || !blocked.contains(otherId);
+        })
+        .map((item) => ChatConversation.fromMap(item))
         .toList();
+  }
+
+  /// Id de l'autre participant (le client si on est commerçant, et inversement).
+  static Future<String?> getOtherParticipantId(String conversationId) async {
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) return null;
+    final convo = await supabase
+        .from('conversations')
+        .select('client_id, shops(owner_id)')
+        .eq('id', conversationId)
+        .maybeSingle();
+    if (convo == null) return null;
+    final clientId = convo['client_id'] as String?;
+    final ownerId = (convo['shops'] as Map?)?['owner_id'] as String?;
+    return userId == clientId ? ownerId : clientId;
   }
 
   static Future<List<ChatMessage>> getMessages(String conversationId) async {
@@ -79,7 +103,7 @@ class ChatService {
       final ownerId = (convo['shops'] as Map?)?['owner_id'] as String?;
       final shopName = (convo['shops'] as Map?)?['name'] as String? ?? 'la boutique';
       final recipientId = userId == clientId ? ownerId : clientId;
-      if (recipientId != null && recipientId != userId) {
+      if (recipientId != null && recipientId != userId && !await ModerationService.isBlockedBy(recipientId)) {
         await NotificationService.notifyUser(
           userId: recipientId,
           title: 'Nouveau message',

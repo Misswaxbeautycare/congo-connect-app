@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/property.dart';
+import '../widgets/report_dialog.dart';
 
 class PropertyDetailPage extends StatelessWidget {
   final Property property;
@@ -101,6 +102,15 @@ class PropertyDetailPage extends StatelessWidget {
                           style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
                         ),
                       ),
+                    const SizedBox(height: 8),
+                    Center(
+                      child: TextButton.icon(
+                        onPressed: () => showReportDialog(context, itemType: 'property', itemId: property.id),
+                        icon: const Icon(Icons.flag_outlined, size: 16, color: Colors.black45),
+                        label: const Text('Signaler cette annonce',
+                            style: TextStyle(color: Colors.black45, fontSize: 12.5)),
+                      ),
+                    ),
                   ],
                 ),
               ),

@@ -10,6 +10,7 @@ import '../services/community_listing_service.dart';
 import '../models/property.dart';
 import '../services/property_service.dart';
 import 'manage_users_tab.dart';
+import 'reports_tab.dart';
 import 'edit_shop_page.dart';
 
 class AdminPage extends StatefulWidget {
@@ -31,7 +32,7 @@ class _AdminPageState extends State<AdminPage> with SingleTickerProviderStateMix
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 7, vsync: this);
+    _tabController = TabController(length: 8, vsync: this);
     _load();
   }
 
@@ -89,6 +90,7 @@ class _AdminPageState extends State<AdminPage> with SingleTickerProviderStateMix
             Tab(text: 'Publicités'),
             Tab(text: 'Immobilier'),
             Tab(text: 'Utilisateurs'),
+            Tab(text: 'Signalements'),
           ],
         ),
       ),
@@ -102,6 +104,7 @@ class _AdminPageState extends State<AdminPage> with SingleTickerProviderStateMix
           _PendingAdsTab(future: _pendingAdsFuture, onChanged: _refresh),
           _PendingPropertiesTab(future: _pendingPropertiesFuture, onChanged: _refresh),
           const ManageUsersTab(),
+          const ReportsTab(),
         ],
       ),
     );

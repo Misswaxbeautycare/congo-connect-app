@@ -11,6 +11,7 @@ import '../services/chat_service.dart';
 import 'chat_conversation_page.dart';
 import 'login_page.dart';
 import 'appointment_page.dart';
+import '../widgets/report_dialog.dart';
 
 class ShopProfilePage extends StatelessWidget {
   final Shop shop;
@@ -195,6 +196,15 @@ class ShopProfilePage extends StatelessWidget {
                     _ProductCatalogSection(shopId: shop.id),
                     const SizedBox(height: 24),
                     ReviewsSection(shopId: shop.id),
+                    const SizedBox(height: 8),
+                    Center(
+                      child: TextButton.icon(
+                        onPressed: () => showReportDialog(context, itemType: 'shop', itemId: shop.id),
+                        icon: const Icon(Icons.flag_outlined, size: 16, color: Colors.black45),
+                        label: const Text('Signaler cette boutique',
+                            style: TextStyle(color: Colors.black45, fontSize: 12.5)),
+                      ),
+                    ),
                   ],
                 ),
               ),
