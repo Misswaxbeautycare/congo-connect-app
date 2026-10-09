@@ -18,6 +18,7 @@ class _AccountPageState extends State<AccountPage> {
   String? _avatarUrl;
   bool _uploadingAvatar = false;
   bool _loading = true;
+  bool _loadError = false;
   bool _savingName = false;
   bool _savingPassword = false;
   String? _passwordMessage;
@@ -30,18 +31,27 @@ class _AccountPageState extends State<AccountPage> {
 
   Future<void> _load() async {
     final userId = supabase.auth.currentUser?.id;
-    if (userId == null) return;
-    final response = await supabase
-        .from('profiles')
-        .select('display_name, avatar_url')
-        .eq('id', userId)
-        .maybeSingle();
-    if (mounted) {
-      setState(() {
-        _nameController.text = response?['display_name'] as String? ?? '';
-        _avatarUrl = response?['avatar_url'] as String?;
-        _loading = false;
-      });
+    if (userId == null) {
+      if (mounted) setState(() => _loading = false);
+      return;
+    }
+    try {
+      final response = await supabase
+          .from('profiles')
+          .select('display_name, avatar_url')
+          .eq('id', userId)
+          .maybeSingle()
+          .timeout(const Duration(seconds: 15));
+      if (mounted) {
+        setState(() {
+          _nameController.text = response?['display_name'] as String? ?? '';
+          _avatarUrl = response?['avatar_url'] as String?;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadError = true);
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -204,6 +214,15 @@ class _AccountPageState extends State<AccountPage> {
                 Center(
                   child: Text(email, style: const TextStyle(color: Colors.black54, fontSize: 13)),
                 ),
+                if (_loadError) ...[
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Impossible de charger ton profil pour le moment. '
+                    'Tu peux quand même changer ton mot de passe ou te déconnecter.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.red, fontSize: 12.5),
+                  ),
+                ],
                 const SizedBox(height: 32),
                 const Text('Nom affiché', style: TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
