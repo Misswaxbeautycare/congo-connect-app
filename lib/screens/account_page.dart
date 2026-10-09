@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show UserAttributes;
 import '../main.dart';
 import '../services/image_upload_service.dart';
 import '../services/moderation_service.dart';
