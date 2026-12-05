@@ -12,6 +12,8 @@ import 'chat_conversation_page.dart';
 import 'login_page.dart';
 import 'appointment_page.dart';
 import '../widgets/report_dialog.dart';
+import '../widgets/product_card.dart';
+import 'product_detail_page.dart';
 
 class ShopProfilePage extends StatelessWidget {
   final Shop shop;
@@ -193,7 +195,7 @@ class ShopProfilePage extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 20),
-                    _ProductCatalogSection(shopId: shop.id),
+                    _ProductCatalogSection(shop: shop),
                     const SizedBox(height: 24),
                     ReviewsSection(shopId: shop.id),
                     const SizedBox(height: 8),
@@ -217,14 +219,14 @@ class ShopProfilePage extends StatelessWidget {
 }
 
 class _ProductCatalogSection extends StatelessWidget {
-  final String shopId;
+  final Shop shop;
 
-  const _ProductCatalogSection({required this.shopId});
+  const _ProductCatalogSection({required this.shop});
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<Product>>(
-      future: ProductService.getProductsForShop(shopId),
+      future: ProductService.getProductsForShop(shop.id),
       builder: (context, snapshot) {
         final products = snapshot.data ?? [];
         if (snapshot.connectionState == ConnectionState.waiting) {
@@ -243,41 +245,15 @@ class _ProductCatalogSection extends StatelessWidget {
                 crossAxisCount: 2,
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
-                childAspectRatio: 0.8,
+                childAspectRatio: 0.6,
               ),
               itemCount: products.length,
               itemBuilder: (context, i) {
                 final p = products[i];
-                return Container(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade200),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: p.photoUrl != null
-                            ? CachedNetworkImage(imageUrl: p.photoUrl!, fit: BoxFit.cover, width: double.infinity)
-                            : Container(color: Colors.grey.shade100),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(p.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                            if (p.price != null)
-                              Text('${p.price!.toStringAsFixed(0)} €',
-                                  style: const TextStyle(fontSize: 12, color: Colors.black54)),
-                          ],
-                        ),
-                      ),
-                    ],
+                return ProductCard(
+                  product: p,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => ProductDetailPage(product: p, shop: shop)),
                   ),
                 );
               },

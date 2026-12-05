@@ -3,6 +3,7 @@ import '../models/shop.dart';
 import '../models/product.dart';
 import '../services/product_service.dart';
 import '../widgets/photo_picker_field.dart';
+import '../widgets/product_card.dart';
 
 class ManageCatalogPage extends StatefulWidget {
   final Shop shop;
@@ -32,27 +33,10 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
   }
 
   Future<void> _openAddProductSheet(int currentCount) async {
-    final isPremium = widget.shop.isPremium;
-    if (!isPremium && currentCount >= ProductService.freeLimit) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Limite atteinte'),
-          content: const Text(
-            'Les boutiques gratuites peuvent ajouter jusqu\'à 5 produits. '
-            'Passe en Premium pour un catalogue illimité.',
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK')),
-          ],
-        ),
-      );
-      return;
-    }
-
     final nameController = TextEditingController();
     final priceController = TextEditingController();
     final descController = TextEditingController();
+    final shippingController = TextEditingController();
     String? photoUrl;
 
     final added = await showModalBottomSheet<bool>(
@@ -91,6 +75,14 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
                     ),
                     const SizedBox(height: 12),
                     TextField(
+                      controller: shippingController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(
+                        labelText: 'Frais de livraison locale (0 = gratuite)',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
                       controller: descController,
                       maxLines: 2,
                       decoration: const InputDecoration(labelText: 'Description (optionnel)'),
@@ -105,6 +97,7 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
                           price: double.tryParse(priceController.text.trim().replaceAll(',', '.')),
                           photoUrl: photoUrl,
                           description: descController.text.trim(),
+                          shippingFee: double.tryParse(shippingController.text.trim().replaceAll(',', '.')) ?? 0,
                         );
                         if (context.mounted) Navigator.pop(context, true);
                       },
@@ -125,7 +118,6 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isPremium = widget.shop.isPremium;
     return Scaffold(
       appBar: AppBar(title: Text('Catalogue — ${widget.shop.name}')),
       body: FutureBuilder<List<Product>>(
@@ -143,9 +135,7 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
                   children: [
                     Expanded(
                       child: Text(
-                        isPremium
-                            ? '${products.length} produit(s) · Catalogue illimité (Premium)'
-                            : '${products.length} / ${ProductService.freeLimit} produits utilisés',
+                        '${products.length} produit(s) · Ajout gratuit, le client paie les frais',
                         style: const TextStyle(color: Colors.black54, fontSize: 13),
                       ),
                     ),
@@ -169,52 +159,12 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
                           crossAxisCount: 2,
                           mainAxisSpacing: 12,
                           crossAxisSpacing: 12,
-                          childAspectRatio: 0.78,
+                          childAspectRatio: 0.6,
                         ),
                         itemCount: products.length,
                         itemBuilder: (context, i) {
                           final p = products[i];
-                          return Container(
-                            decoration: BoxDecoration(
-                              border: Border.all(color: Colors.grey.shade200),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: p.photoUrl != null
-                                      ? Image.network(p.photoUrl!, fit: BoxFit.cover, width: double.infinity)
-                                      : Container(color: Colors.grey.shade100),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.all(8),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(p.name,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                                      if (p.price != null)
-                                        Text('${p.price!.toStringAsFixed(0)} €',
-                                            style: const TextStyle(fontSize: 12, color: Colors.black54)),
-                                      Align(
-                                        alignment: Alignment.centerRight,
-                                        child: IconButton(
-                                          padding: EdgeInsets.zero,
-                                          constraints: const BoxConstraints(),
-                                          icon: const Icon(Icons.delete_outline, size: 18, color: Colors.red),
-                                          onPressed: () => _deleteProduct(p),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
+                          return ProductCard(product: p, onDelete: () => _deleteProduct(p));
                         },
                       ),
               ),

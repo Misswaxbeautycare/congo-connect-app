@@ -2,8 +2,6 @@ import '../main.dart';
 import '../models/product.dart';
 
 class ProductService {
-  static const int freeLimit = 5;
-
   static Future<List<Product>> getProductsForShop(String shopId) async {
     final response = await supabase
         .from('products')
@@ -21,6 +19,7 @@ class ProductService {
     double? price,
     String? photoUrl,
     String? description,
+    double shippingFee = 0,
   }) async {
     await supabase.from('products').insert({
       'shop_id': shopId,
@@ -28,6 +27,7 @@ class ProductService {
       'price': price,
       'photo_url': photoUrl,
       'description': description,
+      'shipping_fee': shippingFee,
     });
   }
 
