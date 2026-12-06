@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/order_service.dart';
+import 'admin_sellers_tab.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/shop.dart';
 import '../models/ad_request.dart';
@@ -34,7 +35,7 @@ class _AdminPageState extends State<AdminPage> with SingleTickerProviderStateMix
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 8, vsync: this);
+    _tabController = TabController(length: 9, vsync: this);
     _load();
   }
 
@@ -94,6 +95,7 @@ class _AdminPageState extends State<AdminPage> with SingleTickerProviderStateMix
             Tab(text: 'Statistiques'),
             Tab(text: 'À valider'),
             Tab(text: 'Boutiques'),
+            Tab(text: 'Vendeurs'),
             Tab(text: 'Dons/Troc'),
             Tab(text: 'Publicités'),
             Tab(text: 'Immobilier'),
@@ -108,6 +110,7 @@ class _AdminPageState extends State<AdminPage> with SingleTickerProviderStateMix
           _StatsTab(future: _statsFuture),
           _PendingShopsTab(future: _pendingShopsFuture, onChanged: _refresh),
           _AllShopsTab(future: _allShopsFuture, onChanged: _refresh),
+          const AdminSellersTab(),
           _AllListingsTab(future: _allListingsFuture, onChanged: _refresh),
           _PendingAdsTab(future: _pendingAdsFuture, onChanged: _refresh),
           _PendingPropertiesTab(future: _pendingPropertiesFuture, onChanged: _refresh),

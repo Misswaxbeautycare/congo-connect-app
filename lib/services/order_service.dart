@@ -54,6 +54,9 @@ class OrderItem {
   final String? deliveryAddress;
   final String? buyerPhone;
   final DateTime? createdAt;
+  final double itemPrice;
+  final double shippingFee;
+  final String? ownerId;
 
   OrderItem({
     required this.id,
@@ -66,7 +69,13 @@ class OrderItem {
     this.deliveryAddress,
     this.buyerPhone,
     this.createdAt,
+    this.itemPrice = 0,
+    this.shippingFee = 0,
+    this.ownerId,
   });
+
+  /// Ce que gagne le vendeur : produit + livraison (hors frais de service).
+  double get sellerEarning => itemPrice + shippingFee;
 
   factory OrderItem.fromMap(Map<String, dynamic> m) {
     final product = m['products'] as Map<String, dynamic>?;
@@ -82,6 +91,9 @@ class OrderItem {
       deliveryAddress: m['delivery_address'] as String?,
       buyerPhone: m['buyer_phone'] as String?,
       createdAt: m['created_at'] != null ? DateTime.tryParse(m['created_at'] as String) : null,
+      itemPrice: (m['item_price'] as num?)?.toDouble() ?? 0,
+      shippingFee: (m['shipping_fee'] as num?)?.toDouble() ?? 0,
+      ownerId: shop?['owner_id'] as String?,
     );
   }
 
@@ -102,7 +114,7 @@ class OrderItem {
 }
 
 class OrderQueries {
-  static const _select = '*, products(name, photo_url), shops(name)';
+  static const _select = '*, products(name, photo_url), shops(name, owner_id)';
 
   static Future<List<OrderItem>> myPurchases() async {
     final userId = supabase.auth.currentUser?.id;
@@ -127,6 +139,11 @@ class OrderQueries {
         .select(_select)
         .inFilter('shop_id', ids)
         .order('created_at', ascending: false);
+    return (r as List).map((e) => OrderItem.fromMap(e as Map<String, dynamic>)).toList();
+  }
+
+  static Future<List<OrderItem>> allForAdmin() async {
+    final r = await supabase.from('orders').select(_select).order('created_at', ascending: false);
     return (r as List).map((e) => OrderItem.fromMap(e as Map<String, dynamic>)).toList();
   }
 

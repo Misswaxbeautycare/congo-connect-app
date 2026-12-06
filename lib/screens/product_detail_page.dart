@@ -5,6 +5,8 @@ import '../main.dart';
 import '../models/product.dart';
 import '../models/shop.dart';
 import '../services/chat_service.dart';
+import '../services/wallet_service.dart';
+import '../widgets/favorite_heart.dart';
 import 'chat_conversation_page.dart';
 import 'checkout_page.dart';
 import 'login_page.dart';
@@ -27,6 +29,25 @@ class ProductDetailPage extends StatelessWidget {
     ));
   }
 
+  Future<void> _addToCart(BuildContext context) async {
+    if (supabase.auth.currentUser == null) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginPage()));
+      return;
+    }
+    try {
+      await CartService.add(product.id);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Ajouté au panier')),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur : $e')));
+      }
+    }
+  }
+
   void _buy(BuildContext context) {
     if (supabase.auth.currentUser == null) {
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginPage()));
@@ -41,7 +62,15 @@ class ProductDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final price = product.price;
     return Scaffold(
-      appBar: AppBar(title: Text(product.name, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(
+        title: Text(product.name, overflow: TextOverflow.ellipsis),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FavoriteHeart(itemType: 'product', itemId: product.id),
+          ),
+        ],
+      ),
       body: ListView(
         children: [
           AspectRatio(
@@ -136,12 +165,28 @@ class ProductDetailPage extends StatelessWidget {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: SizedBox(
-            height: 50,
-            child: FilledButton(
-              onPressed: () => _buy(context),
-              child: const Text('Acheter', style: TextStyle(fontSize: 16)),
-            ),
+          child: Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 50,
+                  child: OutlinedButton(
+                    onPressed: () => _addToCart(context),
+                    child: const Text('Ajouter au panier'),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: SizedBox(
+                  height: 50,
+                  child: FilledButton(
+                    onPressed: () => _buy(context),
+                    child: const Text('Acheter', style: TextStyle(fontSize: 16)),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

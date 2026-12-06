@@ -14,6 +14,7 @@ class AccountPage extends StatefulWidget {
 
 class _AccountPageState extends State<AccountPage> {
   final _nameController = TextEditingController();
+  final _cityController = TextEditingController();
   final _newPasswordController = TextEditingController();
   String? _avatarUrl;
   bool _uploadingAvatar = false;
@@ -38,7 +39,7 @@ class _AccountPageState extends State<AccountPage> {
     try {
       final response = await supabase
           .from('profiles')
-          .select('display_name, avatar_url')
+          .select('display_name, avatar_url, city')
           .eq('id', userId)
           .maybeSingle()
           .timeout(const Duration(seconds: 15));
@@ -46,6 +47,7 @@ class _AccountPageState extends State<AccountPage> {
         setState(() {
           _nameController.text = response?['display_name'] as String? ?? '';
           _avatarUrl = response?['avatar_url'] as String?;
+          _cityController.text = response?['city'] as String? ?? '';
         });
       }
     } catch (_) {
@@ -83,6 +85,7 @@ class _AccountPageState extends State<AccountPage> {
       final userId = supabase.auth.currentUser!.id;
       await supabase.from('profiles').update({
         'display_name': _nameController.text.trim(),
+        'city': _cityController.text.trim(),
       }).eq('id', userId);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -162,6 +165,7 @@ class _AccountPageState extends State<AccountPage> {
   @override
   void dispose() {
     _nameController.dispose();
+    _cityController.dispose();
     _newPasswordController.dispose();
     super.dispose();
   }
@@ -230,6 +234,13 @@ class _AccountPageState extends State<AccountPage> {
                   controller: _nameController,
                   decoration: const InputDecoration(hintText: 'Ton nom'),
                 ),
+                const SizedBox(height: 16),
+                const Text('Ma ville', style: TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _cityController,
+                  decoration: const InputDecoration(hintText: 'Ex : Lubumbashi, Kinshasa, Goma...'),
+                ),
                 const SizedBox(height: 12),
                 _savingName
                     ? const Center(child: CircularProgressIndicator())
@@ -237,7 +248,7 @@ class _AccountPageState extends State<AccountPage> {
                         width: double.infinity,
                         child: OutlinedButton(
                           onPressed: _saveName,
-                          child: const Text('Enregistrer le nom'),
+                          child: const Text('Enregistrer'),
                         ),
                       ),
                 const Divider(height: 48),

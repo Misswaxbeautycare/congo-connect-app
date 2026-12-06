@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../config/fees.dart';
 import '../models/product.dart';
+import 'favorite_heart.dart';
 
 /// Carte produit au style Vinted : photo, nom, prix, prix frais inclus.
 class ProductCard extends StatelessWidget {
@@ -29,6 +30,12 @@ class ProductCard extends StatelessWidget {
                   product.photoUrl != null
                       ? CachedNetworkImage(imageUrl: product.photoUrl!, fit: BoxFit.cover)
                       : Container(color: Colors.grey.shade100),
+                  if (onDelete == null)
+                    Positioned(
+                      right: 6,
+                      bottom: 6,
+                      child: FavoriteHeart(itemType: 'product', itemId: product.id, size: 18),
+                    ),
                   if (onDelete != null)
                     Positioned(
                       right: 6,

@@ -24,6 +24,9 @@ import 'notifications_page.dart';
 import '../services/notification_service.dart';
 import 'my_appointments_page.dart';
 import 'orders_page.dart';
+import 'wallet_page.dart';
+import 'cart_page.dart';
+import 'interest_page.dart';
 import 'properties_page.dart';
 import 'favorites_page.dart';
 import 'chat_list_page.dart';
@@ -157,6 +160,15 @@ class _HomePageState extends State<HomePage> {
                 } else {
                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrdersPage()));
                 }
+              } else if (value == 'wallet' || value == 'cart' || value == 'interest') {
+                if (supabase.auth.currentUser == null) {
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginPage()));
+                } else {
+                  final Widget page = value == 'wallet'
+                      ? const WalletPage()
+                      : (value == 'cart' ? const CartPage() : const InterestPage());
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+                }
               } else if (value == 'favorites') {
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const FavoritesPage()),
@@ -213,6 +225,27 @@ class _HomePageState extends State<HomePage> {
                 child: ListTile(
                   leading: Icon(Icons.receipt_long_outlined),
                   title: Text('Mes commandes'),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'cart',
+                child: ListTile(
+                  leading: Icon(Icons.shopping_cart_outlined),
+                  title: Text('Mon panier'),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'wallet',
+                child: ListTile(
+                  leading: Icon(Icons.account_balance_wallet_outlined),
+                  title: Text('Portefeuille vendeur'),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'interest',
+                child: ListTile(
+                  leading: Icon(Icons.visibility_outlined),
+                  title: Text('Intérêt des clients'),
                 ),
               ),
               PopupMenuItem(
