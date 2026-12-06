@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/order_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/shop.dart';
 import '../models/ad_request.dart';
@@ -55,6 +56,10 @@ class _AdminPageState extends State<AdminPage> with SingleTickerProviderStateMix
       CommunityListingService.countListings(type: 'troc'),
       AdvertisementService.getPendingAdRequests(),
     ]);
+    var totals = (count: 0, margin: 0.0);
+    try {
+      totals = await OrderQueries.adminTotals();
+    } catch (_) {}
     return _Stats(
       totalShops: results[0] as int,
       approvedShops: results[1] as int,
@@ -62,6 +67,8 @@ class _AdminPageState extends State<AdminPage> with SingleTickerProviderStateMix
       dons: results[3] as int,
       trocs: results[4] as int,
       pendingAds: (results[5] as List).length,
+      orders: totals.count,
+      margin: totals.margin.round(),
     );
   }
 
@@ -201,6 +208,8 @@ class _Stats {
   final int dons;
   final int trocs;
   final int pendingAds;
+  final int orders;
+  final int margin;
 
   _Stats({
     required this.totalShops,
@@ -209,6 +218,8 @@ class _Stats {
     required this.dons,
     required this.trocs,
     required this.pendingAds,
+    required this.orders,
+    required this.margin,
   });
 }
 
@@ -235,6 +246,8 @@ class _StatsTab extends StatelessWidget {
           _StatCard(label: 'Dons actifs', value: s.dons, color: Colors.green, icon: Icons.volunteer_activism_outlined),
           _StatCard(label: 'Troc actifs', value: s.trocs, color: Colors.deepOrange, icon: Icons.swap_horiz),
           _StatCard(label: 'Publicités en attente', value: s.pendingAds, color: Colors.purple, icon: Icons.campaign_outlined),
+          _StatCard(label: 'Commandes', value: s.orders, color: const Color(0xFF0057B8), icon: Icons.receipt_long_outlined),
+          _StatCard(label: 'Ta marge (€)', value: s.margin, color: const Color(0xFF2E8B57), icon: Icons.payments_outlined),
         ];
         return GridView.count(
           padding: const EdgeInsets.all(16),

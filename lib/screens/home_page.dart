@@ -23,6 +23,7 @@ import '../config/admin_config.dart';
 import 'notifications_page.dart';
 import '../services/notification_service.dart';
 import 'my_appointments_page.dart';
+import 'orders_page.dart';
 import 'properties_page.dart';
 import 'favorites_page.dart';
 import 'chat_list_page.dart';
@@ -150,6 +151,12 @@ class _HomePageState extends State<HomePage> {
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const MyAppointmentsPage()),
                 );
+              } else if (value == 'orders') {
+                if (supabase.auth.currentUser == null) {
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginPage()));
+                } else {
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrdersPage()));
+                }
               } else if (value == 'favorites') {
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const FavoritesPage()),
@@ -199,6 +206,13 @@ class _HomePageState extends State<HomePage> {
                 child: ListTile(
                   leading: Icon(Icons.event_note_outlined),
                   title: Text('Mes rendez-vous'),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'orders',
+                child: ListTile(
+                  leading: Icon(Icons.receipt_long_outlined),
+                  title: Text('Mes commandes'),
                 ),
               ),
               PopupMenuItem(
