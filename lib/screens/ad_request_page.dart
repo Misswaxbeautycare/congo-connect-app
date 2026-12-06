@@ -79,14 +79,14 @@ class _AdRequestPageState extends State<AdRequestPage> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0057B8).withOpacity(0.08),
+                  color: const Color(0xFF102D55).withOpacity(0.08),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF0057B8).withOpacity(0.25)),
+                  border: Border.all(color: const Color(0xFF102D55).withOpacity(0.25)),
                 ),
                 child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.campaign_outlined, color: Color(0xFF0057B8), size: 20),
+                    Icon(Icons.campaign_outlined, color: Color(0xFF102D55), size: 20),
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(

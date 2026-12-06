@@ -199,7 +199,7 @@ class _AccountPageState extends State<AccountPage> {
                           child: Container(
                             padding: const EdgeInsets.all(6),
                             decoration: const BoxDecoration(
-                              color: Color(0xFF0057B8),
+                              color: Color(0xFF102D55),
                               shape: BoxShape.circle,
                             ),
                             child: _uploadingAvatar

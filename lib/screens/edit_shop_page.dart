@@ -319,7 +319,7 @@ class _EditShopPageState extends State<EditShopPage> {
                   const SizedBox(width: 8),
                   IconButton(
                     onPressed: _addSpecialty,
-                    icon: const Icon(Icons.add_circle, color: Color(0xFF0057B8)),
+                    icon: const Icon(Icons.add_circle, color: Color(0xFF102D55)),
                   ),
                 ],
               ),

@@ -48,7 +48,7 @@ class VerificationDocumentPreview extends StatelessWidget {
               const SizedBox(width: 8),
               const Text(
                 'Document de vérification (toucher pour agrandir)',
-                style: TextStyle(fontSize: 12.5, color: Color(0xFF0057B8)),
+                style: TextStyle(fontSize: 12.5, color: Color(0xFF102D55)),
               ),
             ],
           ),

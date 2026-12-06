@@ -113,7 +113,7 @@ class _OrdersPageState extends State<OrdersPage> {
                   const SizedBox(height: 4),
                   Text(o.statusLabel,
                       style: TextStyle(
-                        color: o.status == 'cancelled' ? Colors.red : const Color(0xFF0057B8),
+                        color: o.status == 'cancelled' ? Colors.red : const Color(0xFF102D55),
                         fontSize: 13,
                       )),
                 ],

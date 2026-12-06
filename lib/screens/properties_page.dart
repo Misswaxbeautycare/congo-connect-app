@@ -127,7 +127,7 @@ class _PropertiesPageState extends State<PropertiesPage> {
                                   style: const TextStyle(fontSize: 11.5, color: Colors.black54)),
                             if (p.price != null)
                               Text(_priceLabel(p),
-                                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF0057B8))),
+                                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF102D55))),
                           ],
                         ),
                       ),

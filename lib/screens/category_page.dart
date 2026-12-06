@@ -196,12 +196,12 @@ class _SubcategoryChip extends StatelessWidget {
         label: Text(label, style: const TextStyle(fontSize: 12.5)),
         selected: selected,
         onSelected: (_) => onTap(),
-        selectedColor: const Color(0xFF0057B8),
+        selectedColor: const Color(0xFF102D55),
         labelStyle: TextStyle(color: selected ? Colors.white : Colors.black87),
         backgroundColor: Colors.grey.shade100,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: selected ? const Color(0xFF0057B8) : Colors.grey.shade300),
+          side: BorderSide(color: selected ? const Color(0xFF102D55) : Colors.grey.shade300),
         ),
       ),
     );
@@ -295,9 +295,9 @@ class _CategoryShopCard extends StatelessWidget {
 
   Widget _placeholder() {
     return Container(
-      color: const Color(0xFF0057B8).withOpacity(0.08),
+      color: const Color(0xFF102D55).withOpacity(0.08),
       alignment: Alignment.center,
-      child: const Icon(Icons.storefront, color: Color(0xFF0057B8), size: 28),
+      child: const Icon(Icons.storefront, color: Color(0xFF102D55), size: 28),
     );
   }
 }

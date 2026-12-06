@@ -15,7 +15,7 @@ class AboutPage extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.all(20),
             child: Text(
-              'Congo Connect',
+              'CONNECT N GO',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
           ),

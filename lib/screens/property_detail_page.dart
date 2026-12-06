@@ -46,7 +46,7 @@ class PropertyDetailPage extends StatelessWidget {
                           .map((url) => CachedNetworkImage(imageUrl: url, fit: BoxFit.cover))
                           .toList(),
                     )
-                  : Container(color: const Color(0xFF0057B8).withOpacity(0.15)),
+                  : Container(color: const Color(0xFF102D55).withOpacity(0.15)),
             ),
           ),
           SliverList(
@@ -61,7 +61,7 @@ class PropertyDetailPage extends StatelessWidget {
                     const SizedBox(height: 4),
                     if (property.price != null)
                       Text(_priceLabel(),
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF0057B8))),
+                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF102D55))),
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 16,

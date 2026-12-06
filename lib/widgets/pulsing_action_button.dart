@@ -51,7 +51,7 @@ class _PulsingActionButtonState extends State<PulsingActionButton>
         child: FilledButton.icon(
           onPressed: widget.onPressed,
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFF0057B8),
+            backgroundColor: const Color(0xFF102D55),
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
             padding: const EdgeInsets.symmetric(horizontal: 20),

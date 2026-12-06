@@ -42,14 +42,14 @@ class LocationRow extends StatelessWidget {
               location,
               style: TextStyle(
                 fontSize: fontSize,
-                color: const Color(0xFF0057B8),
+                color: const Color(0xFF102D55),
                 decoration: TextDecoration.underline,
-                decorationColor: const Color(0xFF0057B8),
+                decorationColor: const Color(0xFF102D55),
               ),
             ),
           ),
           const SizedBox(width: 4),
-          const Icon(Icons.map_outlined, size: 15, color: Color(0xFF0057B8)),
+          const Icon(Icons.map_outlined, size: 15, color: Color(0xFF102D55)),
         ],
       ),
     );

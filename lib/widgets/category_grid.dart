@@ -31,7 +31,7 @@ class CategoryGrid extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0057B8).withOpacity(0.08),
+                  color: const Color(0xFF102D55).withOpacity(0.08),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 alignment: Alignment.center,

@@ -97,7 +97,7 @@ class _WalletPageState extends State<WalletPage> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0057B8),
+                  color: const Color(0xFF102D55),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(

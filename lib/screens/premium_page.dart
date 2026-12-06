@@ -38,7 +38,7 @@ class PremiumPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0057B8).withOpacity(0.08),
+                color: const Color(0xFF102D55).withOpacity(0.08),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Text(

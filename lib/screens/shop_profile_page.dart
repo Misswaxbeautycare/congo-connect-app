@@ -67,7 +67,7 @@ class ShopProfilePage extends StatelessWidget {
               title: Text(shop.name, style: const TextStyle(fontSize: 16)),
               background: shop.coverUrl != null && shop.coverUrl!.isNotEmpty
                   ? CachedNetworkImage(imageUrl: shop.coverUrl!, fit: BoxFit.cover)
-                  : Container(color: const Color(0xFF0057B8).withOpacity(0.15)),
+                  : Container(color: const Color(0xFF102D55).withOpacity(0.15)),
             ),
           ),
           SliverList(
@@ -86,7 +86,7 @@ class ShopProfilePage extends StatelessWidget {
                           ),
                         ),
                         if (shop.verificationStatus == 'verified')
-                          const Icon(Icons.verified, color: Color(0xFF0057B8), size: 20),
+                          const Icon(Icons.verified, color: Color(0xFF102D55), size: 20),
                       ],
                     ),
                     const SizedBox(height: 4),

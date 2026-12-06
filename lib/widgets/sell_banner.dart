@@ -32,7 +32,7 @@ class SellBanner extends StatelessWidget {
                   ),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.storefront_outlined, color: Color(0xFF0057B8)),
+                  leading: const Icon(Icons.storefront_outlined, color: Color(0xFF102D55)),
                   title: const Text('Créer ma boutique'),
                   subtitle: const Text('Vends tes produits ou services durablement'),
                   onTap: () {
@@ -98,7 +98,7 @@ class SellBanner extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 20),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF0057B8), Color(0xFF2E8BE0)],
+            colors: [Color(0xFF102D55), Color(0xFF1E4A85)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),

@@ -136,7 +136,7 @@ class _ChatConversationPageState extends State<ChatConversationPage> {
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
                         decoration: BoxDecoration(
-                          color: isMine ? const Color(0xFF0057B8) : Colors.grey.shade200,
+                          color: isMine ? const Color(0xFF102D55) : Colors.grey.shade200,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Text(
@@ -173,7 +173,7 @@ class _ChatConversationPageState extends State<ChatConversationPage> {
                   ),
                   const SizedBox(width: 8),
                   CircleAvatar(
-                    backgroundColor: const Color(0xFF0057B8),
+                    backgroundColor: const Color(0xFF102D55),
                     child: IconButton(
                       icon: const Icon(Icons.send, color: Colors.white, size: 18),
                       onPressed: _sending ? null : _send,

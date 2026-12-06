@@ -243,13 +243,13 @@ class _StatsTab extends StatelessWidget {
         }
         final s = snapshot.data!;
         final cards = [
-          _StatCard(label: 'Boutiques au total', value: s.totalShops, color: const Color(0xFF0057B8), icon: Icons.storefront_outlined),
+          _StatCard(label: 'Boutiques au total', value: s.totalShops, color: const Color(0xFF102D55), icon: Icons.storefront_outlined),
           _StatCard(label: 'Boutiques approuvées', value: s.approvedShops, color: const Color(0xFF2E8B57), icon: Icons.verified_outlined),
           _StatCard(label: 'Boutiques en attente', value: s.pendingShops, color: Colors.orange, icon: Icons.hourglass_empty),
           _StatCard(label: 'Dons actifs', value: s.dons, color: Colors.green, icon: Icons.volunteer_activism_outlined),
           _StatCard(label: 'Troc actifs', value: s.trocs, color: Colors.deepOrange, icon: Icons.swap_horiz),
           _StatCard(label: 'Publicités en attente', value: s.pendingAds, color: Colors.purple, icon: Icons.campaign_outlined),
-          _StatCard(label: 'Commandes', value: s.orders, color: const Color(0xFF0057B8), icon: Icons.receipt_long_outlined),
+          _StatCard(label: 'Commandes', value: s.orders, color: const Color(0xFF102D55), icon: Icons.receipt_long_outlined),
           _StatCard(label: 'Ta marge (€)', value: s.margin, color: const Color(0xFF2E8B57), icon: Icons.payments_outlined),
         ];
         return GridView.count(
@@ -477,7 +477,7 @@ class _AllShopsTab extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.edit_outlined, color: Color(0xFF0057B8)),
+                      icon: const Icon(Icons.edit_outlined, color: Color(0xFF102D55)),
                       tooltip: 'Modifier cette boutique',
                       onPressed: () async {
                         await Navigator.of(context).push(
@@ -671,7 +671,7 @@ class _PendingAdsTab extends StatelessWidget {
                             Expanded(
                               child: FilledButton(
                                 onPressed: () => _approve(context, ad),
-                                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF0057B8)),
+                                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF102D55)),
                                 child: const Text('Publier'),
                               ),
                             ),

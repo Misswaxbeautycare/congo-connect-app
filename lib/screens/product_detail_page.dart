@@ -92,10 +92,10 @@ class ProductDetailPage extends StatelessWidget {
                     children: [
                       Text(
                         '${Fees.money(Fees.buyerPrice(price))} Frais inclus',
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0057B8)),
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF102D55)),
                       ),
                       const SizedBox(width: 6),
-                      const Icon(Icons.verified_user_outlined, size: 20, color: Color(0xFF0057B8)),
+                      const Icon(Icons.verified_user_outlined, size: 20, color: Color(0xFF102D55)),
                     ],
                   ),
                 ],
@@ -147,7 +147,7 @@ class ProductDetailPage extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.shield_outlined, color: Color(0xFF0057B8)),
+                const Icon(Icons.shield_outlined, color: Color(0xFF102D55)),
                 const SizedBox(width: 12),
                 const Expanded(
                   child: Text(
@@ -210,9 +210,9 @@ class _Tag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: const Color(0xFF0057B8)),
+          Icon(icon, size: 18, color: const Color(0xFF102D55)),
           const SizedBox(width: 8),
-          Text(text, style: const TextStyle(color: Color(0xFF0057B8))),
+          Text(text, style: const TextStyle(color: Color(0xFF102D55))),
         ],
       ),
     );

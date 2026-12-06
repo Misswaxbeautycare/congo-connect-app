@@ -148,7 +148,7 @@ class _SearchPageState extends State<SearchPage> {
                           ..._shops.map((shop) => Card(
                                 margin: const EdgeInsets.only(bottom: 8),
                                 child: ListTile(
-                                  leading: const Icon(Icons.storefront_outlined, color: Color(0xFF0057B8)),
+                                  leading: const Icon(Icons.storefront_outlined, color: Color(0xFF102D55)),
                                   title: Text(shop.name),
                                   subtitle: Text(shop.subcategory?.isNotEmpty == true ? shop.subcategory! : shop.category),
                                   onTap: () => Navigator.of(context).push(

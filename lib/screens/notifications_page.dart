@@ -68,7 +68,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 return Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: n.isRead ? Colors.white : const Color(0xFF0057B8).withOpacity(0.06),
+                    color: n.isRead ? Colors.white : const Color(0xFF102D55).withOpacity(0.06),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: Colors.grey.shade200),
                   ),
@@ -77,7 +77,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     children: [
                       Icon(
                         Icons.notifications_outlined,
-                        color: n.isRead ? Colors.black38 : const Color(0xFF0057B8),
+                        color: n.isRead ? Colors.black38 : const Color(0xFF102D55),
                         size: 20,
                       ),
                       const SizedBox(width: 10),

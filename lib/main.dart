@@ -67,21 +67,21 @@ class _CongoConnectAppState extends State<CongoConnectApp> with WidgetsBindingOb
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Congo Connect',
+      title: 'CONNECT N GO',
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF0057B8),
-          primary: const Color(0xFF0057B8),
-          secondary: const Color(0xFF2E8B57),
-          tertiary: const Color(0xFFF39C12),
+          seedColor: const Color(0xFF102D55),
+          primary: const Color(0xFF102D55),
+          secondary: const Color(0xFFD5A642),
+          tertiary: const Color(0xFFD5A642),
         ),
         scaffoldBackgroundColor: Colors.white,
         textTheme: GoogleFonts.interTextTheme(),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF0057B8),
+          backgroundColor: Color(0xFF102D55),
           foregroundColor: Colors.white,
           elevation: 0,
           centerTitle: false,

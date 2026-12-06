@@ -66,7 +66,7 @@ class _CartPageState extends State<CartPage> {
                         Text(e.product.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                         Text(e.shop.name, style: const TextStyle(color: Colors.black54, fontSize: 13)),
                         Text('${Fees.money(Fees.buyerPrice(price))} incl.',
-                            style: const TextStyle(color: Color(0xFF0057B8), fontWeight: FontWeight.w600)),
+                            style: const TextStyle(color: Color(0xFF102D55), fontWeight: FontWeight.w600)),
                       ],
                     ),
                   ),

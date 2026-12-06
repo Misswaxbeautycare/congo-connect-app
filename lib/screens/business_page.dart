@@ -24,7 +24,7 @@ class BusinessPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
           children: [
-            const Icon(Icons.apartment, color: Color(0xFF0057B8), size: 48),
+            const Icon(Icons.apartment, color: Color(0xFF102D55), size: 48),
             const SizedBox(height: 16),
             const Text(
               'Pour grossistes, entreprises et immobilier',
@@ -44,7 +44,7 @@ class BusinessPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0057B8).withOpacity(0.08),
+                color: const Color(0xFF102D55).withOpacity(0.08),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Text(
@@ -59,7 +59,7 @@ class BusinessPage extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: () => _openPayment(context),
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF0057B8),
+                  backgroundColor: const Color(0xFF102D55),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
@@ -85,7 +85,7 @@ class _Benefit extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.check_circle, color: Color(0xFF0057B8), size: 18),
+          const Icon(Icons.check_circle, color: Color(0xFF102D55), size: 18),
           const SizedBox(width: 8),
           Expanded(child: Text(text, style: const TextStyle(fontSize: 14))),
         ],

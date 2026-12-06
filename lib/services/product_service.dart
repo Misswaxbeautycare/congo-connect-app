@@ -1,5 +1,6 @@
 import '../main.dart';
 import '../models/product.dart';
+import '../models/shop.dart';
 
 class ProductService {
   static Future<List<Product>> getProductsForShop(String shopId) async {
@@ -11,6 +12,25 @@ class ProductService {
     return (response as List)
         .map((item) => Product.fromMap(item as Map<String, dynamic>))
         .toList();
+  }
+
+  /// Derniers produits publiés par des boutiques approuvées (accueil).
+  static Future<List<({Product product, Shop shop})>> getLatest({int limit = 10}) async {
+    final response = await supabase
+        .from('products')
+        .select('*, shops!inner(*)')
+        .eq('shops.status', 'approved')
+        .order('created_at', ascending: false)
+        .limit(limit);
+    final out = <({Product product, Shop shop})>[];
+    for (final item in (response as List)) {
+      final map = item as Map<String, dynamic>;
+      final shopMap = map['shops'];
+      if (shopMap is Map<String, dynamic>) {
+        out.add((product: Product.fromMap(map), shop: Shop.fromMap(shopMap)));
+      }
+    }
+    return out;
   }
 
   static Future<void> addProduct({

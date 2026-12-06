@@ -66,10 +66,10 @@ class ProductCard extends StatelessWidget {
                 Text(
                   '${Fees.money(Fees.buyerPrice(price))} incl.',
                   style: const TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF0057B8)),
+                      fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF102D55)),
                 ),
                 const SizedBox(width: 4),
-                const Icon(Icons.verified_user_outlined, size: 15, color: Color(0xFF0057B8)),
+                const Icon(Icons.verified_user_outlined, size: 15, color: Color(0xFF102D55)),
               ],
             ),
           ],

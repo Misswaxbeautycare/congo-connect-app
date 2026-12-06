@@ -93,9 +93,9 @@ class ShopCard extends StatelessWidget {
     return Container(
       height: 90,
       width: double.infinity,
-      color: const Color(0xFF0057B8).withOpacity(0.08),
+      color: const Color(0xFF102D55).withOpacity(0.08),
       alignment: Alignment.center,
-      child: const Icon(Icons.storefront, color: Color(0xFF0057B8), size: 28),
+      child: const Icon(Icons.storefront, color: Color(0xFF102D55), size: 28),
     );
   }
 }

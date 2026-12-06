@@ -33,7 +33,7 @@ class InterestPage extends StatelessWidget {
               final isCart = r.kind == 'panier';
               return ListTile(
                 leading: Icon(isCart ? Icons.shopping_cart_outlined : Icons.favorite,
-                    color: isCart ? const Color(0xFF0057B8) : const Color(0xFFE53935)),
+                    color: isCart ? const Color(0xFF102D55) : const Color(0xFFE53935)),
                 title: Text(r.productName),
                 subtitle: Text('${r.userName} · ${r.city}'),
                 trailing: Text(isCart ? 'Panier' : 'Favori', style: const TextStyle(fontSize: 12)),

@@ -145,7 +145,7 @@ class _MyListingsPageState extends State<MyListingsPage> {
                                 },
                               ),
                               IconButton(
-                                icon: const Icon(Icons.edit_outlined, color: Color(0xFF0057B8)),
+                                icon: const Icon(Icons.edit_outlined, color: Color(0xFF102D55)),
                                 onPressed: () async {
                                   await Navigator.of(context).push(
                                     MaterialPageRoute(builder: (_) => EditShopPage(shop: shop)),

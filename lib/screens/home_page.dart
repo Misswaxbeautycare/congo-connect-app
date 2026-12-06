@@ -12,6 +12,7 @@ import '../widgets/shop_card.dart';
 import '../widgets/pulsing_quick_action.dart';
 import '../widgets/ad_banner.dart';
 import '../widgets/sell_banner.dart';
+import '../widgets/home_sections.dart';
 import 'ad_request_page.dart';
 import 'premium_page.dart';
 import 'business_page.dart';
@@ -43,6 +44,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late Future<List<Shop>> _featuredShopsFuture;
   late Future<int> _unreadCountFuture;
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
   void initState() {
@@ -54,6 +56,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
       bottomNavigationBar: NavigationBar(
         selectedIndex: 0,
         height: 64,
@@ -105,7 +108,7 @@ class _HomePageState extends State<HomePage> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0057B8).withOpacity(0.08),
+                          color: const Color(0xFF102D55).withOpacity(0.08),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         alignment: Alignment.center,
@@ -134,8 +137,8 @@ class _HomePageState extends State<HomePage> {
       ),
       appBar: AppBar(
         title: const Text(
-          'Congo Connect',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          'CONNECT N GO',
+          style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFD5A642), letterSpacing: 0.5),
         ),
         actions: [
           IconButton(
@@ -229,7 +232,7 @@ class _HomePageState extends State<HomePage> {
                 const PopupMenuItem(
                   value: 'login',
                   child: ListTile(
-                    leading: Icon(Icons.login, color: Color(0xFF0057B8)),
+                    leading: Icon(Icons.login, color: Color(0xFF102D55)),
                     title: Text('Se connecter / Créer un compte'),
                   ),
                 ),
@@ -359,57 +362,13 @@ class _HomePageState extends State<HomePage> {
         child: ListView(
           padding: const EdgeInsets.only(top: 16, bottom: 32),
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      readOnly: true,
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const SearchPage()),
-                        );
-                      },
-                      decoration: InputDecoration(
-                        hintText: 'Rechercher un service, une boutique...',
-                        hintStyle: TextStyle(color: Colors.grey.shade500),
-                        prefixIcon: const Icon(Icons.search, color: Color(0xFF0057B8)),
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(24),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const SearchPage()),
-                      );
-                    },
-                    child: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF0057B8),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.search, color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
+            const HeroBanner(),
+            const SizedBox(height: 24),
+            const SectionTitle('Explorer par catégorie'),
+            const SizedBox(height: 12),
+            PhotoCategoryGrid(onSeeAll: () => _scaffoldKey.currentState?.openDrawer()),
+            const SizedBox(height: 24),
+            const LatestProductsSection(),
             const SellBanner(),
             const SizedBox(height: 16),
             Padding(
@@ -441,13 +400,7 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(height: 20),
             const AdBanner(),
             const SizedBox(height: 24),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Recommandés près de vous',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-            ),
+            const SectionTitle('Recommandés près de vous'),
             const SizedBox(height: 12),
             SizedBox(
               height: 160,
@@ -489,6 +442,8 @@ class _HomePageState extends State<HomePage> {
                 },
               ),
             ),
+            const SizedBox(height: 24),
+            const ProRegisterBanner(),
           ],
         ),
       ),

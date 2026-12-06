@@ -313,7 +313,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
                   const SizedBox(width: 8),
                   IconButton(
                     onPressed: _addSpecialty,
-                    icon: const Icon(Icons.add_circle, color: Color(0xFF0057B8)),
+                    icon: const Icon(Icons.add_circle, color: Color(0xFF102D55)),
                   ),
                 ],
               ),
@@ -399,7 +399,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
                       children: [
                         TextSpan(
                           text: 'conditions d\'utilisation',
-                          style: TextStyle(color: Color(0xFF0057B8), decoration: TextDecoration.underline),
+                          style: TextStyle(color: Color(0xFF102D55), decoration: TextDecoration.underline),
                         ),
                       ],
                     ),

@@ -162,7 +162,7 @@ class _ListingsPageState extends State<ListingsPage> {
                               child: FilledButton.icon(
                                 onPressed: () => _call(item.contactPhone),
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: const Color(0xFF0057B8),
+                                  backgroundColor: const Color(0xFF102D55),
                                   padding: const EdgeInsets.symmetric(vertical: 12),
                                 ),
                                 icon: const Icon(Icons.call, size: 18),
