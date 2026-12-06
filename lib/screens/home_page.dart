@@ -154,6 +154,8 @@ class _HomePageState extends State<HomePage> {
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const MyAppointmentsPage()),
                 );
+              } else if (value == 'login') {
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginPage()));
               } else if (value == 'orders') {
                 if (supabase.auth.currentUser == null) {
                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginPage()));
@@ -179,7 +181,11 @@ class _HomePageState extends State<HomePage> {
                 );
               } else if (value == 'account') {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AccountPage()),
+                  MaterialPageRoute(
+                    builder: (_) => supabase.auth.currentUser == null
+                        ? const LoginPage()
+                        : const AccountPage(),
+                  ),
                 );
               } else if (value == 'admin') {
                 Navigator.of(context).push(
@@ -192,6 +198,14 @@ class _HomePageState extends State<HomePage> {
               }
             },
             itemBuilder: (context) => [
+              if (supabase.auth.currentUser == null)
+                const PopupMenuItem(
+                  value: 'login',
+                  child: ListTile(
+                    leading: Icon(Icons.login, color: Color(0xFF0057B8)),
+                    title: Text('Se connecter / Créer un compte'),
+                  ),
+                ),
               PopupMenuItem(
                 value: 'premium',
                 child: ListTile(
