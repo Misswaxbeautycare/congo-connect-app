@@ -63,9 +63,20 @@ class HeroBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'AFRIQUE · EUROPE · INTERNATIONAL',
-            style: TextStyle(color: kGold, fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w600),
+          Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset('assets/images/logo.png', width: 32, height: 32),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'AFRIQUE · EUROPE · INTERNATIONAL',
+                  style: TextStyle(color: kGold, fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 10),
           const Text(
