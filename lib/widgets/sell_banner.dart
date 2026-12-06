@@ -11,7 +11,7 @@ import '../screens/ad_request_page.dart';
 class SellBanner extends StatelessWidget {
   const SellBanner({super.key});
 
-  void _showOptions(BuildContext context) {
+  static void showOptions(BuildContext context) {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -114,7 +114,7 @@ class SellBanner extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: () => _showOptions(context),
+                onPressed: () => showOptions(context),
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFFE8531D),
                   foregroundColor: Colors.white,

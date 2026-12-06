@@ -31,6 +31,7 @@ import 'properties_page.dart';
 import 'favorites_page.dart';
 import 'chat_list_page.dart';
 import 'account_page.dart';
+import 'profile_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -53,6 +54,32 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: 0,
+        height: 64,
+        onDestinationSelected: (i) {
+          if (i == 1) {
+            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SearchPage()));
+          } else if (i == 2) {
+            SellBanner.showOptions(context);
+          } else if (i == 3) {
+            if (supabase.auth.currentUser == null) {
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginPage()));
+            } else {
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ChatListPage()));
+            }
+          } else if (i == 4) {
+            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfilePage()));
+          }
+        },
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Accueil'),
+          NavigationDestination(icon: Icon(Icons.search), label: 'Parcourir'),
+          NavigationDestination(icon: Icon(Icons.add_circle_outline), label: 'Vendre'),
+          NavigationDestination(icon: Icon(Icons.mail_outline), label: 'Messages'),
+          NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profil'),
+        ],
+      ),
       drawer: Drawer(
         child: SafeArea(
           child: Column(
