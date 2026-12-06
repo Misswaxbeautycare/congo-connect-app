@@ -54,11 +54,8 @@ class HeroBanner extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF0B2142), kNavy, Color(0xFF1E4A85)],
-        ),
+        color: kLightGrey,
+        border: Border.all(color: const Color(0xFFD5DBE6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,7 +70,7 @@ class HeroBanner extends StatelessWidget {
               const Expanded(
                 child: Text(
                   'AFRIQUE · EUROPE · INTERNATIONAL',
-                  style: TextStyle(color: kGold, fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: Color(0xFF9A7418), fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -81,12 +78,12 @@ class HeroBanner extends StatelessWidget {
           const SizedBox(height: 10),
           const Text(
             'Connecter le monde,\nsimplifier la vie.',
-            style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold, height: 1.15),
+            style: TextStyle(color: kNavy, fontSize: 26, fontWeight: FontWeight.bold, height: 1.15),
           ),
           const SizedBox(height: 8),
           Text(
             'Achetez, vendez, trouvez un professionnel ou un logement.',
-            style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 13),
+            style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
           ),
           const SizedBox(height: 18),
           _field(context, Icons.search, 'Que recherchez-vous ?'),
@@ -186,15 +183,19 @@ class PhotoCategoryGrid extends StatelessWidget {
         onTap: onSeeAll,
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          decoration: BoxDecoration(color: kNavy, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(
+            color: kLightGrey,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: kGold, width: 1.5),
+          ),
           child: const Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.apps_rounded, color: kGold, size: 36),
+              Icon(Icons.apps_rounded, color: kNavy, size: 36),
               SizedBox(height: 8),
               Text(
                 'Tous les services',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                style: TextStyle(color: kNavy, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -326,7 +327,7 @@ class ProRegisterBanner extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: kNavy,
+        color: kLightGrey,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: kGold, width: 1.5),
       ),
@@ -335,12 +336,12 @@ class ProRegisterBanner extends StatelessWidget {
         children: [
           const Text(
             'Vous êtes professionnel ou commerçant ?',
-            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(color: kNavy, fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           Text(
             'Créez votre boutique gratuitement et touchez des clients en Afrique et en Europe.',
-            style: TextStyle(color: Colors.white.withOpacity(0.85), fontSize: 13),
+            style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
           ),
           const SizedBox(height: 14),
           FilledButton(
