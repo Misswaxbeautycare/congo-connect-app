@@ -20,33 +20,6 @@ const Color kLightGrey = Color(0xFFE9EDF3);
 class HeroBanner extends StatelessWidget {
   const HeroBanner({super.key});
 
-  void _search(BuildContext context) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SearchPage()));
-  }
-
-  Widget _field(BuildContext context, IconData icon, String hint) {
-    return InkWell(
-      onTap: () => _search(context),
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: kNavy, size: 20),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(hint, style: TextStyle(color: Colors.grey.shade600, fontSize: 14)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -84,24 +57,6 @@ class HeroBanner extends StatelessWidget {
           Text(
             'Achetez, vendez, trouvez un professionnel ou un logement.',
             style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
-          ),
-          const SizedBox(height: 18),
-          _field(context, Icons.search, 'Que recherchez-vous ?'),
-          const SizedBox(height: 10),
-          _field(context, Icons.place_outlined, 'Où ? (ville, quartier)'),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: kGold,
-                foregroundColor: kNavy,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              onPressed: () => _search(context),
-              child: const Text('Rechercher', style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
           ),
         ],
       ),
@@ -356,6 +311,169 @@ class ProRegisterBanner extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Barre de recherche « pilule » façon Airbnb.
+class SearchPill extends StatelessWidget {
+  const SearchPill({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(40),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SearchPage())),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(40),
+            border: Border.all(color: const Color(0xFFD5DBE6)),
+            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 14, offset: const Offset(0, 4))],
+          ),
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.search, color: kNavy),
+              SizedBox(width: 10),
+              Text('Commencer ma recherche', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Chip {
+  final String emoji;
+  final String label;
+  final String? moduleKey;
+  const _Chip(this.emoji, this.label, this.moduleKey);
+}
+
+const List<_Chip> _homeChips = [
+  _Chip('🌍', 'Tout voir', null),
+  _Chip('👗', 'Mode', 'mode_couture'),
+  _Chip('🏠', 'Immobilier', 'immobilier'),
+  _Chip('💄', 'Beauté', 'beaute'),
+  _Chip('🍽️', 'Restauration', 'restaurants_alimentation'),
+  _Chip('🏥', 'Santé', 'sante'),
+  _Chip('📱', 'Électronique', 'electronique_reparation'),
+  _Chip('🎉', 'Événements', 'evenementiel'),
+  _Chip('📚', 'Formation', 'education'),
+  _Chip('💼', 'Emploi', 'recrutement_emploi'),
+];
+
+/// Rangée d'onglets-pastilles façon Airbnb (Tout voir, Mode, Immobilier...).
+class CategoryChips extends StatelessWidget {
+  const CategoryChips({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 52,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: _homeChips.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (context, i) {
+          final c = _homeChips[i];
+          final selected = c.moduleKey == null;
+          return InkWell(
+            borderRadius: BorderRadius.circular(30),
+            onTap: c.moduleKey == null
+                ? null
+                : () {
+                    final key = c.moduleKey!;
+                    Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => key == 'immobilier' ? const PropertiesPage() : CategoryPage(moduleKey: key),
+                    ));
+                  },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: selected ? kLightGrey : Colors.white,
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: selected ? kNavy : const Color(0xFFD5DBE6), width: selected ? 1.5 : 1),
+                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6, offset: const Offset(0, 2))],
+              ),
+              alignment: Alignment.center,
+              child: Row(
+                children: [
+                  Text(c.emoji, style: const TextStyle(fontSize: 18)),
+                  const SizedBox(width: 8),
+                  Text(c.label, style: TextStyle(fontWeight: selected ? FontWeight.bold : FontWeight.w500, color: kNavy)),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Services populaires (pastilles) : mène à la catégorie correspondante.
+class PopularServices extends StatelessWidget {
+  const PopularServices({super.key});
+
+  static const _items = <(String, String, String)>[
+    ('💇', 'Coiffure', 'beaute'),
+    ('🧵', 'Couture', 'mode_couture'),
+    ('🍲', 'Traiteur', 'restaurants_alimentation'),
+    ('📸', 'Photographe', 'evenementiel'),
+    ('🔧', 'Réparation téléphone', 'electronique_reparation'),
+    ('🚚', 'Transport', 'transport'),
+    ('⚡', 'Électricité et énergie', 'energie'),
+    ('🛡️', 'Sécurité', 'securite'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionTitle('Services populaires'),
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final it in _items)
+                InkWell(
+                  borderRadius: BorderRadius.circular(30),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => CategoryPage(moduleKey: it.$3)),
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: const Color(0xFFD5DBE6)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(it.$1, style: const TextStyle(fontSize: 17)),
+                        const SizedBox(width: 8),
+                        Text(it.$2, style: const TextStyle(fontWeight: FontWeight.w500)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
     );
   }
 }

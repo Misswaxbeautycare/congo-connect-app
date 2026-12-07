@@ -13,6 +13,7 @@ import '../widgets/pulsing_quick_action.dart';
 import '../widgets/ad_banner.dart';
 import '../widgets/sell_banner.dart';
 import '../widgets/home_sections.dart';
+import '../widgets/app_footer.dart';
 import 'ad_request_page.dart';
 import 'premium_page.dart';
 import 'business_page.dart';
@@ -61,26 +62,30 @@ class _HomePageState extends State<HomePage> {
         selectedIndex: 0,
         height: 64,
         onDestinationSelected: (i) {
+          final loggedIn = supabase.auth.currentUser != null;
           if (i == 1) {
-            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SearchPage()));
+            Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => loggedIn ? const FavoritesPage() : const LoginPage(),
+            ));
           } else if (i == 2) {
             SellBanner.showOptions(context);
           } else if (i == 3) {
-            if (supabase.auth.currentUser == null) {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginPage()));
-            } else {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ChatListPage()));
-            }
+            Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => loggedIn ? const ChatListPage() : const LoginPage(),
+            ));
           } else if (i == 4) {
             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfilePage()));
           }
         },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Accueil'),
-          NavigationDestination(icon: Icon(Icons.search), label: 'Parcourir'),
-          NavigationDestination(icon: Icon(Icons.add_circle_outline), label: 'Vendre'),
-          NavigationDestination(icon: Icon(Icons.mail_outline), label: 'Messages'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profil'),
+        destinations: [
+          const NavigationDestination(icon: Icon(Icons.search), label: 'Explorer'),
+          const NavigationDestination(icon: Icon(Icons.favorite_border), label: 'Favoris'),
+          const NavigationDestination(icon: Icon(Icons.add_circle_outline), label: 'Vendre'),
+          const NavigationDestination(icon: Icon(Icons.mail_outline), label: 'Messages'),
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline),
+            label: supabase.auth.currentUser == null ? 'Connexion' : 'Profil',
+          ),
         ],
       ),
       drawer: Drawer(
@@ -360,8 +365,12 @@ class _HomePageState extends State<HomePage> {
           });
         },
         child: ListView(
-          padding: const EdgeInsets.only(top: 16, bottom: 32),
+          padding: const EdgeInsets.only(top: 16, bottom: 0),
           children: [
+            const SearchPill(),
+            const SizedBox(height: 14),
+            const CategoryChips(),
+            const SizedBox(height: 16),
             const HeroBanner(),
             const SizedBox(height: 24),
             const SectionTitle('Explorer par catégorie'),
@@ -369,6 +378,7 @@ class _HomePageState extends State<HomePage> {
             PhotoCategoryGrid(onSeeAll: () => _scaffoldKey.currentState?.openDrawer()),
             const SizedBox(height: 24),
             const LatestProductsSection(),
+            const PopularServices(),
             const SellBanner(),
             const SizedBox(height: 16),
             Padding(
@@ -444,6 +454,8 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: 24),
             const ProRegisterBanner(),
+            const SizedBox(height: 28),
+            AppFooter(onSeeAllCategories: () => _scaffoldKey.currentState?.openDrawer()),
           ],
         ),
       ),
