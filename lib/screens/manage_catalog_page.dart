@@ -38,6 +38,7 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
     final descController = TextEditingController();
     final shippingController = TextEditingController();
     String? photoUrl;
+    bool saving = false;
 
     final added = await showModalBottomSheet<bool>(
       context: context,
@@ -46,7 +47,7 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
         return Padding(
           padding: EdgeInsets.only(
             left: 16, right: 16, top: 16,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+            bottom: MediaQuery.of(context).viewInsets.bottom + MediaQuery.of(context).padding.bottom + 24,
           ),
           child: StatefulBuilder(
             builder: (context, setSheetState) {
@@ -89,19 +90,46 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
                     ),
                     const SizedBox(height: 16),
                     FilledButton(
-                      onPressed: () async {
-                        if (nameController.text.trim().isEmpty) return;
-                        await ProductService.addProduct(
-                          shopId: widget.shop.id,
-                          name: nameController.text.trim(),
-                          price: double.tryParse(priceController.text.trim().replaceAll(',', '.')),
-                          photoUrl: photoUrl,
-                          description: descController.text.trim(),
-                          shippingFee: double.tryParse(shippingController.text.trim().replaceAll(',', '.')) ?? 0,
-                        );
-                        if (context.mounted) Navigator.pop(context, true);
-                      },
-                      child: const Text('Ajouter au catalogue'),
+                      onPressed: saving
+                          ? null
+                          : () async {
+                              if (nameController.text.trim().isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Écris le nom du produit.')),
+                                );
+                                return;
+                              }
+                              setSheetState(() => saving = true);
+                              try {
+                                await ProductService.addProduct(
+                                  shopId: widget.shop.id,
+                                  name: nameController.text.trim(),
+                                  price: double.tryParse(priceController.text.trim().replaceAll(',', '.')),
+                                  photoUrl: photoUrl,
+                                  description: descController.text.trim(),
+                                  shippingFee: double.tryParse(shippingController.text.trim().replaceAll(',', '.')) ?? 0,
+                                );
+                                if (context.mounted) Navigator.pop(context, true);
+                              } catch (e) {
+                                setSheetState(() => saving = false);
+                                if (context.mounted) {
+                                  showDialog(
+                                    context: context,
+                                    builder: (_) => AlertDialog(
+                                      title: const Text("Le produit n'a pas été ajouté"),
+                                      content: SelectableText('$e'),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.pop(context),
+                                          child: const Text('OK'),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }
+                              }
+                            },
+                      child: Text(saving ? 'Ajout en cours...' : 'Ajouter au catalogue'),
                     ),
                     const SizedBox(height: 8),
                   ],
