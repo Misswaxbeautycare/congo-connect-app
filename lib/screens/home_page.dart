@@ -379,35 +379,6 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(height: 24),
             const LatestProductsSection(),
             const PopularServices(),
-            const SellBanner(),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: PulsingQuickAction(
-                      icon: Icons.volunteer_activism_outlined,
-                      label: 'Dons gratuits',
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const ListingsPage(type: 'don')),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: PulsingQuickAction(
-                      icon: Icons.swap_horiz,
-                      label: 'Troc & Vente rapide',
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const ListingsPage(type: 'troc')),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
             const AdBanner(),
             const SizedBox(height: 24),
             const SectionTitle('Recommandés près de vous'),
