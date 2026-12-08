@@ -4,7 +4,9 @@ import '../main.dart';
 import '../config/fees.dart';
 import '../models/product.dart';
 import '../models/shop.dart';
+import '../screens/all_products_page.dart';
 import '../screens/category_page.dart';
+import '../screens/listings_page.dart';
 import '../screens/create_shop_page.dart';
 import '../screens/login_page.dart';
 import '../screens/product_detail_page.dart';
@@ -474,6 +476,82 @@ class PopularServices extends StatelessWidget {
         ),
         const SizedBox(height: 24),
       ],
+    );
+  }
+}
+
+
+/// Les 3 entrées principales : Achat & revente, Troc, Objets gratuits & dons.
+class MainThreeTiles extends StatelessWidget {
+  const MainThreeTiles({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tile(String title, String subtitle, List<IconData> icons, VoidCallback onTap) {
+      return InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          height: 112,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: kLightGrey,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: kGold.withOpacity(0.7), width: 1.2),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: const TextStyle(color: kNavy, fontSize: 18, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 4),
+                    Text(subtitle, style: const TextStyle(color: Colors.black54, fontSize: 13)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.end,
+                children: [
+                  for (final i in icons)
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                      child: Icon(i, color: kNavy, size: 22),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    void go(Widget page) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          tile('Achat & revente', 'Seconde main ou neuf',
+              const [Icons.checkroom, Icons.shopping_bag_outlined, Icons.chair_alt_outlined, Icons.watch_outlined],
+              () => go(const AllProductsPage())),
+          const SizedBox(height: 12),
+          tile('Troc', 'Ordinateurs, téléphones, voitures et autres',
+              const [Icons.laptop_mac, Icons.smartphone, Icons.directions_car_outlined, Icons.more_horiz],
+              () => go(const ListingsPage(type: 'troc'))),
+          const SizedBox(height: 12),
+          tile('Objets gratuits & dons', 'Donne ou récupère gratuitement',
+              const [Icons.volunteer_activism_outlined, Icons.card_giftcard],
+              () => go(const ListingsPage(type: 'don'))),
+        ],
+      ),
     );
   }
 }

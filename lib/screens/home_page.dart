@@ -371,6 +371,8 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(height: 14),
             const CategoryChips(),
             const SizedBox(height: 16),
+            const MainThreeTiles(),
+            const SizedBox(height: 20),
             const HeroBanner(),
             const SizedBox(height: 24),
             const SectionTitle('Explorer par catégorie'),
