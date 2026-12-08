@@ -30,6 +30,17 @@ class ProductCard extends StatelessWidget {
                   product.photoUrl != null
                       ? CachedNetworkImage(imageUrl: product.photoUrl!, fit: BoxFit.cover)
                       : Container(color: Colors.grey.shade100),
+                  if (product.isSold)
+                    Container(
+                      color: Colors.white.withOpacity(0.55),
+                      alignment: Alignment.center,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        decoration: BoxDecoration(color: const Color(0xFF102D55), borderRadius: BorderRadius.circular(20)),
+                        child: const Text('VENDU',
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                      ),
+                    ),
                   if (onDelete == null)
                     Positioned(
                       right: 6,

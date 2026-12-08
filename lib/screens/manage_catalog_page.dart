@@ -40,6 +40,7 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
     final descController = TextEditingController();
     final shippingController = TextEditingController();
     final brandController = TextEditingController();
+    final quantityController = TextEditingController(text: '1');
     String? photoUrl;
     String? category, condition, size, color, material;
     String? priceHintText;
@@ -91,6 +92,15 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
                       controller: priceController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       decoration: const InputDecoration(labelText: 'Prix (optionnel)'),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: quantityController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Quantité disponible (1 = pièce unique)',
+                        helperText: 'Le produit passe en « Vendu » quand le stock arrive à 0.',
+                      ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
@@ -176,6 +186,7 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
                                   description: descController.text.trim(),
                                   shippingFee: double.tryParse(shippingController.text.trim().replaceAll(',', '.')) ?? 0,
                                   category: category,
+                                  quantity: (int.tryParse(quantityController.text.trim()) ?? 1).clamp(1, 9999),
                                   condition: condition,
                                   size: size,
                                   color: color,

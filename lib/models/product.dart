@@ -12,6 +12,7 @@ class Product {
   final String? size;
   final String? condition;
   final String? brand;
+  final int quantity;
 
   Product({
     required this.id,
@@ -27,12 +28,15 @@ class Product {
     this.size,
     this.condition,
     this.brand,
+    this.quantity = 1,
   });
+
+  bool get isSold => quantity <= 0;
 
   Product withPrice(double p) => Product(
         id: id, shopId: shopId, name: name, price: p, photoUrl: photoUrl,
         description: description, shippingFee: shippingFee, category: category,
-        color: color, material: material, size: size, condition: condition, brand: brand,
+        color: color, material: material, size: size, condition: condition, brand: brand, quantity: quantity,
       );
 
   factory Product.fromMap(Map<String, dynamic> map) {
@@ -50,6 +54,7 @@ class Product {
       size: map['size'] as String?,
       condition: map['condition'] as String?,
       brand: map['brand'] as String?,
+      quantity: (map['quantity'] as num?)?.toInt() ?? 1,
     );
   }
 }

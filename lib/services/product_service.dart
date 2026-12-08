@@ -45,6 +45,7 @@ class ProductService {
     String? size,
     String? condition,
     String? brand,
+    int quantity = 1,
   }) async {
     await supabase.from('products').insert({
       'shop_id': shopId,
@@ -59,6 +60,7 @@ class ProductService {
       'size': size,
       'condition': condition,
       'brand': brand,
+      'quantity': quantity,
     });
   }
 

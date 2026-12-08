@@ -56,7 +56,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur : $e')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e'.contains('produit_vendu') ? 'Désolé, ce produit vient d\'être vendu.' : 'Erreur : $e')));
       }
     } finally {
       if (mounted) setState(() => _loading = false);

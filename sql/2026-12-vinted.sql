@@ -60,3 +60,30 @@ end $$;
 drop trigger if exists trg_block_offplatform on messages;
 create trigger trg_block_offplatform before insert on messages
   for each row execute function block_offplatform_contact();
+
+-- 5) Stock / produit vendu : quantité (1 = pièce unique), décrémentée à la commande
+alter table products add column if not exists quantity int not null default 1;
+
+create or replace function reserve_product_stock() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  update products set quantity = quantity - 1 where id = new.product_id and quantity > 0;
+  if not found then raise exception 'produit_vendu'; end if;
+  return new;
+end $$;
+drop trigger if exists trg_reserve_stock on orders;
+create trigger trg_reserve_stock before insert on orders
+  for each row execute function reserve_product_stock();
+
+-- Commande annulée : le produit redevient disponible
+create or replace function restore_product_stock() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'cancelled' and old.status is distinct from 'cancelled' then
+    update products set quantity = quantity + 1 where id = new.product_id;
+  end if;
+  return new;
+end $$;
+drop trigger if exists trg_restore_stock on orders;
+create trigger trg_restore_stock after update of status on orders
+  for each row execute function restore_product_stock();

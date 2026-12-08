@@ -31,6 +31,7 @@ class ProductDetailPage extends StatelessWidget {
   }
 
   Future<void> _addToCart(BuildContext context) async {
+    if (product.isSold) return;
     if (supabase.auth.currentUser == null) {
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginPage()));
       return;
@@ -50,6 +51,7 @@ class ProductDetailPage extends StatelessWidget {
   }
 
   Future<void> _buy(BuildContext context) async {
+    if (product.isSold) return;
     if (supabase.auth.currentUser == null) {
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginPage()));
       return;
@@ -175,6 +177,18 @@ class ProductDetailPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(product.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+                if (product.isSold)
+                  Container(
+                    margin: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(color: const Color(0xFF102D55), borderRadius: BorderRadius.circular(20)),
+                    child: const Text('Vendu', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  )
+                else if (product.quantity > 1)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text('${product.quantity} disponibles', style: const TextStyle(color: Colors.black54)),
+                  ),
                 const SizedBox(height: 12),
                 if (price != null) ...[
                   Text(Fees.money(price), style: const TextStyle(fontSize: 15, color: Colors.black54)),
@@ -214,7 +228,7 @@ class ProductDetailPage extends StatelessWidget {
                 ]),
               ),
             ),
-          if (supabase.auth.currentUser != null && shop.ownerId != supabase.auth.currentUser!.id && price != null)
+          if (!product.isSold && supabase.auth.currentUser != null && shop.ownerId != supabase.auth.currentUser!.id && price != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
               child: OutlinedButton.icon(
@@ -284,7 +298,7 @@ class ProductDetailPage extends StatelessWidget {
                 child: SizedBox(
                   height: 50,
                   child: OutlinedButton(
-                    onPressed: () => _addToCart(context),
+                    onPressed: product.isSold ? null : () => _addToCart(context),
                     child: const Text('Ajouter au panier'),
                   ),
                 ),
@@ -294,8 +308,8 @@ class ProductDetailPage extends StatelessWidget {
                 child: SizedBox(
                   height: 50,
                   child: FilledButton(
-                    onPressed: () => _buy(context),
-                    child: const Text('Acheter', style: TextStyle(fontSize: 16)),
+                    onPressed: product.isSold ? null : () => _buy(context),
+                    child: Text(product.isSold ? 'Vendu' : 'Acheter', style: const TextStyle(fontSize: 16)),
                   ),
                 ),
               ),
