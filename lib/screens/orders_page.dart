@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../config/fees.dart';
 import '../services/order_service.dart';
+import '../services/shipping_label_service.dart';
 
 class OrdersPage extends StatefulWidget {
   const OrdersPage({super.key});
@@ -43,7 +44,11 @@ class _OrdersPageState extends State<OrdersPage> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Mes commandes'),
-          bottom: const TabBar(tabs: [Tab(text: 'Mes achats'), Tab(text: 'Mes ventes')]),
+          bottom: const TabBar(
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.white70,
+              indicatorColor: Color(0xFFD5A642),
+              tabs: [Tab(text: 'Mes achats'), Tab(text: 'Mes ventes')]),
         ),
         body: TabBarView(
           children: [
@@ -132,6 +137,12 @@ class _OrdersPageState extends State<OrdersPage> {
         Wrap(
           spacing: 8,
           children: [
+            if (seller && o.status != 'cancelled' && o.status != 'pending_payment')
+              OutlinedButton.icon(
+                onPressed: () => ShippingLabelService.printLabel(context, o),
+                icon: const Icon(Icons.local_shipping_outlined, size: 18),
+                label: const Text('Étiquette d\'envoi'),
+              ),
             if (seller && o.status == 'paid')
               OutlinedButton(onPressed: () => _change(o.id, 'shipped'), child: const Text('Marquer en livraison')),
             if (seller && o.status == 'shipped')

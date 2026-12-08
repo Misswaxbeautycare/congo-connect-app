@@ -57,6 +57,8 @@ class OrderItem {
   final double itemPrice;
   final double shippingFee;
   final String? ownerId;
+  final String? shopAddress;
+  final String? shopPhone;
 
   OrderItem({
     required this.id,
@@ -72,6 +74,8 @@ class OrderItem {
     this.itemPrice = 0,
     this.shippingFee = 0,
     this.ownerId,
+    this.shopAddress,
+    this.shopPhone,
   });
 
   /// Ce que gagne le vendeur : produit + livraison (hors frais de service).
@@ -94,6 +98,8 @@ class OrderItem {
       itemPrice: (m['item_price'] as num?)?.toDouble() ?? 0,
       shippingFee: (m['shipping_fee'] as num?)?.toDouble() ?? 0,
       ownerId: shop?['owner_id'] as String?,
+      shopAddress: shop?['address'] as String?,
+      shopPhone: shop?['phone'] as String?,
     );
   }
 
@@ -114,7 +120,7 @@ class OrderItem {
 }
 
 class OrderQueries {
-  static const _select = '*, products(name, photo_url), shops(name, owner_id)';
+  static const _select = '*, products(name, photo_url), shops(name, owner_id, address, phone)';
 
   static Future<List<OrderItem>> myPurchases() async {
     final userId = supabase.auth.currentUser?.id;

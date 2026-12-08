@@ -91,6 +91,10 @@ class _AdminPageState extends State<AdminPage> with SingleTickerProviderStateMix
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.white70,
+          indicatorColor: const Color(0xFFD5A642),
+          indicatorWeight: 3,
           tabs: const [
             Tab(text: 'Statistiques'),
             Tab(text: 'À valider'),
