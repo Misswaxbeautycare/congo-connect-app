@@ -35,7 +35,7 @@ language sql security definer set search_path = public as $$
   select case when is_admin() or exists (
       select 1 from products p join shops s on s.id = p.shop_id
       where p.id = pid and s.owner_id = auth.uid())
-    then (select count(*)::int from favorites where item_type = 'product' and item_id = pid::text)
+    then (select count(*)::int from favorites where item_type = 'product' and item_id::text = pid::text)
     else 0 end;
 $$;
 
