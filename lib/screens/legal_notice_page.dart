@@ -9,36 +9,46 @@ class LegalNoticePage extends StatelessWidget {
       appBar: AppBar(title: const Text('Mentions légales')),
       body: ListView(
         padding: const EdgeInsets.all(20),
-        children: const [
+        children: [
           Text(
             'Mentions légales',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           _Section(
             title: 'Éditeur de l\'application',
             body:
-                'Congo Connect est édité par Miss Nyunge Digital Services, entreprise individuelle basée en Belgique.\nContact : contact@missnyungedigitalservices.com',
+                'CONNECT N GO est édité par Miss Nyunge Digital Services, entreprise individuelle établie en Belgique.\nContact : contact@missnyungedigitalservices.com',
           ),
           _Section(
-            title: 'Hébergement',
+            title: 'Nature du service',
             body:
-                'Les données de l\'application (comptes, boutiques, annonces, photos) sont hébergées par Supabase Inc. Les paiements sont traités par Stripe, Inc.',
+                'CONNECT N GO est une plateforme de mise en relation : elle permet à des vendeurs et prestataires de présenter leurs produits et services, et à des clients de les contacter ou de les acheter. L\'application n\'est pas vendeur des produits proposés par les boutiques et n\'est pas partie aux contrats conclus entre utilisateurs.',
+          ),
+          _Section(
+            title: 'Hébergement et prestataires',
+            body:
+                'Les données (comptes, boutiques, annonces, messages, photos) sont hébergées par Supabase Inc. Les paiements, lorsqu\'ils sont activés, sont traités par des prestataires de paiement tiers agréés ; l\'application ne stocke aucune donnée bancaire.',
           ),
           _Section(
             title: 'Protection des données (RGPD)',
             body:
-                'Conformément au Règlement Général sur la Protection des Données (RGPD), tout utilisateur dispose d\'un droit d\'accès, de rectification, de suppression et d\'opposition concernant ses données personnelles. Pour exercer ces droits, contacte-nous à l\'adresse ci-dessus. Le détail du traitement des données est disponible dans la Politique de confidentialité.',
+                'Conformément au RGPD, tu disposes d\'un droit d\'accès, de rectification, d\'effacement, de limitation, d\'opposition et de portabilité sur tes données. Pour les exercer, écris à l\'adresse de contact ci-dessus. Tu peux aussi introduire une réclamation auprès de l\'Autorité de protection des données (Belgique) : autoriteprotectiondonnees.be. Le détail figure dans la Politique de confidentialité.',
           ),
           _Section(
             title: 'Cookies et traceurs',
             body:
-                'L\'application ne dépose pas de cookies publicitaires tiers. Seules les données strictement nécessaires au fonctionnement (connexion, préférences) sont conservées.',
+                'L\'application ne dépose aucun cookie publicitaire tiers. Seules les données strictement nécessaires au fonctionnement (connexion, préférences) sont conservées sur ton appareil.',
           ),
           _Section(
             title: 'Propriété intellectuelle',
             body:
-                'Le nom "Congo Connect", le logo et l\'interface de l\'application sont la propriété de Miss Nyunge Digital Services. Le contenu publié par les utilisateurs (photos, descriptions) reste leur propriété.',
+                'Le nom CONNECT N GO, le logo et l\'interface de l\'application sont la propriété de leur éditeur. Les contenus publiés par les utilisateurs (photos, descriptions) restent la propriété de leurs auteurs, qui accordent à la plateforme le droit de les afficher dans l\'application.',
+          ),
+          _Section(
+            title: 'Signaler un contenu',
+            body:
+                'Tu peux signaler une annonce, une boutique ou un utilisateur depuis l\'application. Tu peux aussi écrire à l\'adresse de contact : les contenus illicites sont examinés et retirés dans les meilleurs délais.',
           ),
         ],
       ),

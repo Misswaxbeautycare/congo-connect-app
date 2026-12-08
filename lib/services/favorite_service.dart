@@ -1,4 +1,5 @@
 import '../main.dart';
+import 'notification_service.dart';
 
 class FavoriteService {
   static Future<Set<String>> getFavoriteIds(String itemType) async {
@@ -34,6 +35,7 @@ class FavoriteService {
         'item_type': itemType,
         'item_id': itemId,
       });
+      if (itemType == 'product') await _notifySeller(itemId);
     } else {
       await supabase
           .from('favorites')
@@ -42,6 +44,20 @@ class FavoriteService {
           .eq('item_type', itemType)
           .eq('item_id', itemId);
     }
+  }
+
+  /// Prévient le vendeur qu'un produit a été ajouté en favori (sans révéler l'identité).
+  static Future<void> _notifySeller(String productId) async {
+    try {
+      final r = await supabase.from('products').select('name, shops(owner_id)').eq('id', productId).maybeSingle();
+      final ownerId = (r?['shops'] as Map?)?['owner_id'] as String?;
+      if (ownerId == null || ownerId == supabase.auth.currentUser?.id) return;
+      await NotificationService.notifyUser(
+        userId: ownerId,
+        title: 'Nouveau favori ❤',
+        body: 'Quelqu\'un a ajouté « ${r?['name']} » à ses favoris. Pense à proposer un petit geste !',
+      );
+    } catch (_) {}
   }
 
   static Future<List<String>> getFavoriteShopIds() async {

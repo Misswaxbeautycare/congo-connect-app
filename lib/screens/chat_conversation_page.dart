@@ -3,6 +3,9 @@ import '../main.dart';
 import '../models/chat_conversation.dart';
 import '../services/chat_service.dart';
 import '../services/moderation_service.dart';
+import '../services/message_guard.dart';
+import '../services/offer_service.dart';
+import '../config/fees.dart';
 import '../widgets/report_dialog.dart';
 
 class ChatConversationPage extends StatefulWidget {
@@ -62,6 +65,10 @@ class _ChatConversationPageState extends State<ChatConversationPage> {
   Future<void> _send() async {
     final text = _controller.text.trim();
     if (text.isEmpty || _sending) return;
+    if (MessageGuard.isBlocked(text)) {
+      _showBlocked();
+      return;
+    }
     setState(() => _sending = true);
     _controller.clear();
     try {
@@ -75,9 +82,75 @@ class _ChatConversationPageState extends State<ChatConversationPage> {
           curve: Curves.easeOut,
         );
       }
+    } on BlockedMessageException {
+      _controller.text = text;
+      _showBlocked();
     } finally {
       if (mounted) setState(() => _sending = false);
     }
+  }
+
+  void _showBlocked() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.shield_outlined, color: Color(0xFF102D55)),
+        title: const Text('Message non envoyé'),
+        content: const Text(MessageGuard.warning),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Compris'))],
+      ),
+    );
+  }
+
+  Widget _offersPanel() {
+    final myId = supabase.auth.currentUser?.id;
+    return FutureBuilder<List<Offer>>(
+      future: OfferService.forConversation(widget.conversationId),
+      builder: (context, snap) {
+        final offers = (snap.data ?? []).where((o) => o.status == 'pending' || o.status == 'accepted').take(3).toList();
+        if (offers.isEmpty) return const SizedBox.shrink();
+        return Container(
+          width: double.infinity,
+          color: const Color(0xFFFFF8E6),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final o in offers)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Offre ${Fees.money(o.amount)} · ${o.productName ?? ''} · ${o.status == 'accepted' ? 'acceptée' : 'en attente'}',
+                          style: const TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      if (o.status == 'pending' && o.buyerId != myId) ...[
+                        TextButton(
+                          onPressed: () async {
+                            await OfferService.respond(o, widget.conversationId, false);
+                            if (mounted) setState(_load);
+                          },
+                          child: const Text('Refuser', style: TextStyle(color: Colors.red)),
+                        ),
+                        FilledButton(
+                          onPressed: () async {
+                            await OfferService.respond(o, widget.conversationId, true);
+                            if (mounted) setState(_load);
+                          },
+                          child: const Text('Accepter'),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -104,6 +177,7 @@ class _ChatConversationPageState extends State<ChatConversationPage> {
       ),
       body: Column(
         children: [
+          _offersPanel(),
           Expanded(
             child: FutureBuilder<List<ChatMessage>>(
               future: _future,

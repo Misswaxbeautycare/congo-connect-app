@@ -40,6 +40,12 @@ class ProductService {
     String? photoUrl,
     String? description,
     double shippingFee = 0,
+    String? category,
+    String? color,
+    String? material,
+    String? size,
+    String? condition,
+    String? brand,
   }) async {
     await supabase.from('products').insert({
       'shop_id': shopId,
@@ -48,6 +54,12 @@ class ProductService {
       'photo_url': photoUrl,
       'description': description,
       'shipping_fee': shippingFee,
+      'category': category,
+      'color': color,
+      'material': material,
+      'size': size,
+      'condition': condition,
+      'brand': brand,
     });
   }
 

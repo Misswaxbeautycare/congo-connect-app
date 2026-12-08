@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/shop.dart';
 import '../models/product.dart';
 import '../services/product_service.dart';
+import '../services/product_suggest.dart';
 import '../widgets/photo_picker_field.dart';
 import '../widgets/product_card.dart';
 
@@ -37,8 +38,24 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
     final priceController = TextEditingController();
     final descController = TextEditingController();
     final shippingController = TextEditingController();
+    final brandController = TextEditingController();
     String? photoUrl;
+    String? category, condition, size, color, material;
+    String? priceHintText;
     bool saving = false;
+
+    Widget dropdown(String label, List<String> items, String? value, void Function(String?) onChanged) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: DropdownButtonFormField<String>(
+          value: value,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: label),
+          items: [for (final i in items) DropdownMenuItem(value: i, child: Text(i))],
+          onChanged: onChanged,
+        ),
+      );
+    }
 
     final added = await showModalBottomSheet<bool>(
       context: context,
@@ -85,8 +102,47 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
                     const SizedBox(height: 12),
                     TextField(
                       controller: descController,
-                      maxLines: 2,
+                      maxLines: 3,
                       decoration: const InputDecoration(labelText: 'Description (optionnel)'),
+                      onChanged: (_) async {
+                        if (category != null) return;
+                        final guess = ProductSuggest.categoryFor('${nameController.text} ${descController.text}');
+                        if (guess != null) {
+                          setSheetState(() => category = guess);
+                          final hint = await ProductSuggest.priceHint(guess);
+                          if (hint != null) {
+                            setSheetState(() => priceHintText =
+                                'Prix conseillé : ${hint.median.toStringAsFixed(2).replaceAll('.', ',')} € (médiane de ${hint.count} produits similaires)');
+                          }
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    dropdown('Catégorie (suggérée d\'après ta description)', ProductSuggest.categories, category, (v) async {
+                      setSheetState(() {
+                        category = v;
+                        priceHintText = null;
+                      });
+                      if (v != null) {
+                        final hint = await ProductSuggest.priceHint(v);
+                        if (hint != null) {
+                          setSheetState(() => priceHintText =
+                              'Prix conseillé : ${hint.median.toStringAsFixed(2).replaceAll('.', ',')} € (médiane de ${hint.count} produits similaires)');
+                        }
+                      }
+                    }),
+                    if (priceHintText != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(priceHintText!, style: const TextStyle(color: Color(0xFF102D55), fontSize: 13)),
+                      ),
+                    dropdown('État (optionnel)', ProductSuggest.conditions, condition, (v) => setSheetState(() => condition = v)),
+                    dropdown('Taille (optionnel)', ProductSuggest.sizes, size, (v) => setSheetState(() => size = v)),
+                    dropdown('Couleur (optionnel)', ProductSuggest.colors, color, (v) => setSheetState(() => color = v)),
+                    dropdown('Matière (optionnel)', ProductSuggest.materials, material, (v) => setSheetState(() => material = v)),
+                    TextField(
+                      controller: brandController,
+                      decoration: const InputDecoration(labelText: 'Marque (optionnel)'),
                     ),
                     const SizedBox(height: 16),
                     FilledButton(
@@ -108,6 +164,12 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
                                   photoUrl: photoUrl,
                                   description: descController.text.trim(),
                                   shippingFee: double.tryParse(shippingController.text.trim().replaceAll(',', '.')) ?? 0,
+                                  category: category,
+                                  condition: condition,
+                                  size: size,
+                                  color: color,
+                                  material: material,
+                                  brand: brandController.text.trim().isEmpty ? null : brandController.text.trim(),
                                 );
                                 if (context.mounted) Navigator.pop(context, true);
                               } catch (e) {

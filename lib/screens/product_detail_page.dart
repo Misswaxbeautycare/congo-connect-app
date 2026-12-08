@@ -6,6 +6,7 @@ import '../models/product.dart';
 import '../models/shop.dart';
 import '../services/chat_service.dart';
 import '../services/wallet_service.dart';
+import '../services/offer_service.dart';
 import '../widgets/favorite_heart.dart';
 import 'chat_conversation_page.dart';
 import 'checkout_page.dart';
@@ -48,14 +49,103 @@ class ProductDetailPage extends StatelessWidget {
     }
   }
 
-  void _buy(BuildContext context) {
+  Future<void> _buy(BuildContext context) async {
     if (supabase.auth.currentUser == null) {
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginPage()));
       return;
     }
+    final negotiated = await OfferService.acceptedPrice(product.id);
+    final p = (negotiated != null && negotiated < (product.price ?? double.infinity)) ? product.withPrice(negotiated) : product;
+    if (!context.mounted) return;
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => CheckoutPage(product: product, shop: shop),
+      builder: (_) => CheckoutPage(product: p, shop: shop),
     ));
+  }
+
+  Future<void> _makeOffer(BuildContext context) async {
+    if (supabase.auth.currentUser == null) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginPage()));
+      return;
+    }
+    final price = product.price ?? 0;
+    final ctrl = TextEditingController();
+    final amount = await showDialog<double>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Faire une offre'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Prix affiché : ${Fees.money(price)}. Ton offre doit être d\'au moins ${Fees.money(price * 0.5)}.',
+                style: const TextStyle(fontSize: 13, color: Colors.black54)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: ctrl,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Ton prix (€)'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+          FilledButton(
+            onPressed: () {
+              final v = double.tryParse(ctrl.text.trim().replaceAll(',', '.'));
+              if (v == null || v < price * 0.5 || v >= price) {
+                ScaffoldMessenger.of(ctx).showSnackBar(
+                  SnackBar(content: Text('Entre un prix entre ${Fees.money(price * 0.5)} et ${Fees.money(price)}.')),
+                );
+                return;
+              }
+              Navigator.pop(ctx, v);
+            },
+            child: const Text('Envoyer l\'offre'),
+          ),
+        ],
+      ),
+    );
+    if (amount == null) return;
+    try {
+      await OfferService.make(product: product, shop: shop, amount: amount);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Offre envoyée. Le vendeur te répond dans la messagerie.')),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Offre impossible : $e')));
+      }
+    }
+  }
+
+  Widget _details() {
+    final rows = <(String, String?)>[
+      ('Catégorie', product.category),
+      ('État', product.condition),
+      ('Taille', product.size),
+      ('Couleur', product.color),
+      ('Matière', product.material),
+      ('Marque', product.brand),
+    ].where((r) => (r.$2 ?? '').isNotEmpty).toList();
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final r in rows)
+            Chip(
+              label: Text('${r.$1} : ${r.$2}', style: const TextStyle(fontSize: 12.5)),
+              backgroundColor: const Color(0xFFE9EDF3),
+              side: BorderSide.none,
+            ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -110,6 +200,29 @@ class ProductDetailPage extends StatelessWidget {
               ],
             ),
           ),
+          _details(),
+          if (supabase.auth.currentUser != null && shop.ownerId == supabase.auth.currentUser!.id)
+            FutureBuilder<int>(
+              future: OfferService.favoriteCount(product.id),
+              builder: (context, snap) => Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: Row(children: [
+                  const Icon(Icons.favorite, color: Color(0xFFE53935), size: 18),
+                  const SizedBox(width: 6),
+                  Text('${snap.data ?? 0} personne(s) ont ajouté ce produit en favori',
+                      style: const TextStyle(fontSize: 13)),
+                ]),
+              ),
+            ),
+          if (supabase.auth.currentUser != null && shop.ownerId != supabase.auth.currentUser!.id && price != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: OutlinedButton.icon(
+                onPressed: () => _makeOffer(context),
+                icon: const Icon(Icons.local_offer_outlined, size: 18),
+                label: const Text('Faire une offre'),
+              ),
+            ),
           const Divider(height: 1),
           if ((product.description ?? '').isNotEmpty)
             Padding(

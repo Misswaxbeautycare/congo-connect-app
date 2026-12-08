@@ -2,6 +2,7 @@ import '../main.dart';
 import '../models/chat_conversation.dart';
 import 'notification_service.dart';
 import 'moderation_service.dart';
+import 'message_guard.dart';
 
 class ChatService {
   /// Récupère (ou crée) la conversation entre l'utilisateur connecté et
@@ -80,18 +81,29 @@ class ChatService {
     return (response as List).map((item) => ChatMessage.fromMap(item as Map<String, dynamic>)).toList();
   }
 
-  static Future<void> sendMessage(String conversationId, String content) async {
+  /// [system] = message automatique de l'application (offres) : pas de filtre.
+  static Future<void> sendMessage(String conversationId, String content, {bool system = false}) async {
+    if (!system && MessageGuard.isBlocked(content)) throw BlockedMessageException();
     final userId = supabase.auth.currentUser!.id;
-    await supabase.from('messages').insert({
-      'conversation_id': conversationId,
-      'sender_id': userId,
-      'content': content,
-    });
+    try {
+      await supabase.from('messages').insert({
+        'conversation_id': conversationId,
+        'sender_id': userId,
+        'content': content,
+      });
+    } catch (e) {
+      // Filet de sécurité côté serveur (même règle).
+      if ('$e'.contains('hors_plateforme')) throw BlockedMessageException();
+      rethrow;
+    }
     await supabase.from('conversations').update({
       'last_message': content,
       'last_message_at': DateTime.now().toIso8601String(),
     }).eq('id', conversationId);
+    await _notifyOther(conversationId, userId, content);
+  }
 
+  static Future<void> _notifyOther(String conversationId, String userId, String content) async {
     // Notifier l'autre participant de la conversation (client ou commerçant).
     try {
       final convo = await supabase

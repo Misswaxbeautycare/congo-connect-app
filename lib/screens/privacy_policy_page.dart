@@ -9,45 +9,66 @@ class PrivacyPolicyPage extends StatelessWidget {
       appBar: AppBar(title: const Text('Politique de confidentialité')),
       body: ListView(
         padding: const EdgeInsets.all(20),
-        children: const [
+        children: [
           Text(
             'Politique de confidentialité',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
+          _Section(
+            title: 'Qui est responsable de tes données ?',
+            body:
+                'L\'éditeur de CONNECT N GO (voir Mentions légales) est responsable du traitement de tes données personnelles.',
+          ),
           _Section(
             title: 'Données collectées',
             body:
-                'Lors de la création d\'un compte ou d\'une boutique, nous collectons : email, mot de passe (chiffré), nom de boutique, téléphone, adresse, et les photos que tu choisis d\'ajouter. Pour les dons et annonces de troc/vente, aucun compte n\'est requis : seuls le nom, le téléphone et le lieu de remise que tu indiques sont enregistrés.',
+                'Compte : adresse email et mot de passe (chiffré). Boutique : nom, catégorie, description, téléphone, adresse et photos que tu choisis de publier. Achats et ventes : produit, montant, adresse et téléphone de livraison. Messages : contenu des échanges entre utilisateurs et offres de prix. Favoris, rendez-vous et signalements.',
           ),
           _Section(
-            title: 'Utilisation des données',
+            title: 'Pourquoi ces données ?',
             body:
-                'Les données servent uniquement à faire fonctionner l\'application : afficher les boutiques et annonces, permettre le contact entre utilisateurs, et gérer les rendez-vous. Nous ne vendons aucune donnée à des tiers.',
+                'Pour faire fonctionner l\'application : afficher les boutiques et produits, permettre les échanges, traiter les commandes et les livraisons, générer les étiquettes d\'envoi, prévenir les fraudes et faire respecter les règles de la communauté. Nous ne vendons aucune donnée à des tiers.',
           ),
           _Section(
-            title: 'Stockage',
+            title: 'Messages et modération',
             body:
-                'Les données sont hébergées via Supabase (base de données et stockage de fichiers). Les photos sont stockées dans un espace public accessible par lien direct.',
+                'Pour ta sécurité, les messages sont contrôlés automatiquement : ceux qui contiennent un numéro de téléphone, un email, un lien ou une invitation à continuer sur un autre réseau sont refusés. En cas de signalement, l\'équipe peut consulter la conversation concernée afin de traiter le litige.',
+          ),
+          _Section(
+            title: 'Qui voit quoi ?',
+            body:
+                'Le vendeur voit l\'adresse et le téléphone de livraison uniquement pour les commandes qu\'il doit expédier. Quand quelqu\'un met ton produit en favori, tu es prévenu sans connaître son identité. Les autres utilisateurs ne voient jamais ton email.',
+          ),
+          _Section(
+            title: 'Hébergement et sous-traitants',
+            body:
+                'Les données sont hébergées par Supabase. Les photos sont stockées dans un espace accessible par lien direct. Les paiements sont traités par des prestataires tiers agréés qui reçoivent uniquement les informations nécessaires au paiement.',
+          ),
+          _Section(
+            title: 'Durée de conservation',
+            body:
+                'Tes données sont conservées tant que ton compte est actif. Les données de commande peuvent être conservées plus longtemps lorsque la loi l\'exige (obligations comptables).',
           ),
           _Section(
             title: 'Localisation',
             body:
-                'L\'application n\'accède pas à ta position GPS. Les adresses affichées sont celles que tu saisis toi-même, et servent uniquement à générer un lien vers Google Maps si tu choisis de l\'ouvrir.',
+                'L\'application n\'accède pas à ta position GPS. Les adresses affichées sont celles que tu saisis.',
           ),
           _Section(
-            title: 'Suppression des données',
+            title: 'Tes droits',
             body:
-                'Tu peux supprimer tes boutiques et annonces à tout moment depuis "Mes annonces". Pour supprimer complètement ton compte et tes données personnelles, contacte l\'équipe de l\'application.',
+                'Accès, rectification, suppression de ton compte et de tes données, opposition, portabilité : écris à l\'adresse de contact. Tu peux aussi saisir l\'Autorité de protection des données (autoriteprotectiondonnees.be).',
           ),
           _Section(
-            title: 'Paiements',
+            title: 'Âge minimum',
             body:
-                'Les paiements (boutique Premium, publicités) sont traités par Stripe, un prestataire de paiement tiers sécurisé. Congo Connect ne stocke aucune donnée bancaire.',
+                'L\'application est réservée aux personnes de 18 ans et plus, ou aux mineurs agissant avec l\'accord de leur représentant légal.',
           ),
           _Section(
             title: 'Contact',
-            body: 'Pour toute question relative à tes données personnelles, contacte l\'équipe via les coordonnées disponibles dans l\'application.',
+            body:
+                'contact@missnyungedigitalservices.com',
           ),
         ],
       ),
