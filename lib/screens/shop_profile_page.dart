@@ -149,25 +149,11 @@ class ShopProfilePage extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: 8),
                         child: LocationRow(location: shop.address!, fontSize: 13),
                       ),
-                    if (shop.phone != null && shop.phone!.isNotEmpty)
-                      _InfoRow(icon: Icons.phone_outlined, text: shop.phone!),
-                    if (shop.email != null && shop.email!.isNotEmpty)
-                      _InfoRow(icon: Icons.email_outlined, text: shop.email!),
                     if (shop.stockQuantity != null)
                       _InfoRow(icon: Icons.inventory_2_outlined, text: 'Stock disponible : ${shop.stockQuantity}'),
                     if (shop.paymentMethod != null && shop.paymentMethod!.isNotEmpty)
                       _InfoRow(icon: Icons.payments_outlined, text: 'Paiement : ${_paymentLabel(shop.paymentMethod!)}'),
                     const SizedBox(height: 24),
-                    if (shop.phone != null && shop.phone!.isNotEmpty)
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          onPressed: () => _launch(context, Uri.parse('tel:${shop.phone}')),
-                          icon: const Icon(Icons.call_outlined),
-                          label: const Text('Contacter'),
-                          style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
-                        ),
-                      ),
                     const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,

@@ -130,8 +130,6 @@ class _OrdersPageState extends State<OrdersPage> {
         if (seller && o.deliveryAddress != null) ...[
           const SizedBox(height: 8),
           Text('Livraison : ${o.deliveryAddress}', style: const TextStyle(fontSize: 13)),
-          if (o.buyerPhone != null)
-            Text('Tél. client : ${o.buyerPhone}', style: const TextStyle(fontSize: 13)),
         ],
         const SizedBox(height: 8),
         Wrap(

@@ -99,7 +99,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
             controller: _phone,
             keyboardType: TextInputType.phone,
             decoration: const InputDecoration(
-              labelText: 'Ton numéro de téléphone',
+              labelText: 'Ton téléphone (jamais montré au vendeur)',
+              helperText: 'Utilisé uniquement par la plateforme et le livreur.',
               border: OutlineInputBorder(),
             ),
           ),

@@ -47,8 +47,8 @@ class ShippingLabelService {
                 ],
               ),
               pw.SizedBox(height: 8),
-              box('EXPEDITEUR', [o.shopName ?? '', o.shopAddress ?? '', o.shopPhone != null ? 'Tel : ${o.shopPhone}' : '']),
-              box('DESTINATAIRE', [o.deliveryAddress ?? 'Adresse non renseignee', o.buyerPhone != null ? 'Tel : ${o.buyerPhone}' : '']),
+              box('EXPEDITEUR', [o.shopName ?? '', o.shopAddress ?? '']),
+              box('DESTINATAIRE', [o.deliveryAddress ?? 'Adresse non renseignee']),
               box('CONTENU', [o.productName, 'Commande du $date']),
               pw.Spacer(),
               pw.Center(
