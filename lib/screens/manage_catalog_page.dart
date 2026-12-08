@@ -3,6 +3,7 @@ import '../models/shop.dart';
 import '../models/product.dart';
 import '../services/product_service.dart';
 import '../services/product_suggest.dart';
+import 'browse_page.dart';
 import '../widgets/photo_picker_field.dart';
 import '../widgets/product_card.dart';
 
@@ -118,19 +119,29 @@ class _ManageCatalogPageState extends State<ManageCatalogPage> {
                       },
                     ),
                     const SizedBox(height: 12),
-                    dropdown('Catégorie (suggérée d\'après ta description)', ProductSuggest.categories, category, (v) async {
-                      setSheetState(() {
-                        category = v;
-                        priceHintText = null;
-                      });
-                      if (v != null) {
-                        final hint = await ProductSuggest.priceHint(v);
-                        if (hint != null) {
-                          setSheetState(() => priceHintText =
-                              'Prix conseillé : ${hint.median.toStringAsFixed(2).replaceAll('.', ',')} € (médiane de ${hint.count} produits similaires)');
-                        }
-                      }
-                    }),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final r = await Navigator.of(context).push<String>(
+                            MaterialPageRoute(builder: (_) => const BrowsePage(selectMode: true)),
+                          );
+                          if (r != null) {
+                            setSheetState(() {
+                              category = r;
+                              priceHintText = null;
+                            });
+                            final hint = await ProductSuggest.priceHint(r);
+                            if (hint != null) {
+                              setSheetState(() => priceHintText =
+                                  'Prix conseillé : ${hint.median.toStringAsFixed(2).replaceAll('.', ',')} € (médiane de ${hint.count} produits similaires)');
+                            }
+                          }
+                        },
+                        icon: const Icon(Icons.category_outlined),
+                        label: Text(category ?? 'Choisir la catégorie'),
+                      ),
+                    ),
                     if (priceHintText != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),

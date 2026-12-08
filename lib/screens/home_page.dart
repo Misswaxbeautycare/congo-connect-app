@@ -19,6 +19,7 @@ import 'premium_page.dart';
 import 'business_page.dart';
 import 'my_listings_page.dart';
 import 'search_page.dart';
+import 'browse_page.dart';
 import 'admin_page.dart';
 import 'about_page.dart';
 import '../config/admin_config.dart';
@@ -65,7 +66,10 @@ class _HomePageState extends State<HomePage> {
           final loggedIn = supabase.auth.currentUser != null;
           if (i == 1) {
             Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => loggedIn ? const FavoritesPage() : const LoginPage(),
+              builder: (_) => BrowsePage(onSeeServices: () {
+                Navigator.of(context).pop();
+                _scaffoldKey.currentState?.openDrawer();
+              }),
             ));
           } else if (i == 2) {
             SellBanner.showOptions(context);
@@ -78,8 +82,8 @@ class _HomePageState extends State<HomePage> {
           }
         },
         destinations: [
-          const NavigationDestination(icon: Icon(Icons.search), label: 'Explorer'),
-          const NavigationDestination(icon: Icon(Icons.favorite_border), label: 'Favoris'),
+          const NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Accueil'),
+          const NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'Parcourir'),
           const NavigationDestination(icon: Icon(Icons.add_circle_outline), label: 'Vendre'),
           const NavigationDestination(icon: Icon(Icons.mail_outline), label: 'Messages'),
           NavigationDestination(
@@ -146,6 +150,13 @@ class _HomePageState extends State<HomePage> {
           style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFD5A642), letterSpacing: 0.5),
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.favorite_border),
+            tooltip: 'Favoris',
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => supabase.auth.currentUser != null ? const FavoritesPage() : const LoginPage(),
+            )),
+          ),
           IconButton(
             icon: const Icon(Icons.add_business_outlined),
             tooltip: 'Créer ma boutique',

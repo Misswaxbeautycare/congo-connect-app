@@ -7,14 +7,15 @@ import 'product_detail_page.dart';
 
 /// Achat & revente : tous les produits (neufs et seconde main) des boutiques approuvées.
 class AllProductsPage extends StatefulWidget {
-  const AllProductsPage({super.key});
+  final String? category;
+  const AllProductsPage({super.key, this.category});
 
   @override
   State<AllProductsPage> createState() => _AllProductsPageState();
 }
 
 class _AllProductsPageState extends State<AllProductsPage> {
-  late final Future<List<({Product product, Shop shop})>> _future = ProductService.getLatest(limit: 100);
+  late final Future<List<({Product product, Shop shop})>> _future = ProductService.getLatest(limit: 100, categoryPrefix: widget.category);
   String _filter = 'all'; // all | new | used
 
   bool _isNew(Product p) => (p.condition ?? '').toLowerCase().startsWith('neuf');
@@ -22,7 +23,7 @@ class _AllProductsPageState extends State<AllProductsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Achat & revente')),
+      appBar: AppBar(title: Text(widget.category?.split(' > ').last ?? 'Achat & revente')),
       body: Column(
         children: [
           Padding(

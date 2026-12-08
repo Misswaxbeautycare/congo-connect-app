@@ -15,13 +15,12 @@ class ProductService {
   }
 
   /// Derniers produits publiés par des boutiques approuvées (accueil).
-  static Future<List<({Product product, Shop shop})>> getLatest({int limit = 10}) async {
-    final response = await supabase
-        .from('products')
-        .select('*, shops!inner(*)')
-        .eq('shops.status', 'approved')
-        .order('created_at', ascending: false)
-        .limit(limit);
+  static Future<List<({Product product, Shop shop})>> getLatest({int limit = 10, String? categoryPrefix}) async {
+    var q = supabase.from('products').select('*, shops!inner(*)').eq('shops.status', 'approved');
+    if (categoryPrefix != null && categoryPrefix.isNotEmpty) {
+      q = q.ilike('category', '$categoryPrefix%');
+    }
+    final response = await q.order('created_at', ascending: false).limit(limit);
     final out = <({Product product, Shop shop})>[];
     for (final item in (response as List)) {
       final map = item as Map<String, dynamic>;
