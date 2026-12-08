@@ -61,29 +61,43 @@ drop trigger if exists trg_block_offplatform on messages;
 create trigger trg_block_offplatform before insert on messages
   for each row execute function block_offplatform_contact();
 
--- 5) Stock / produit vendu : quantité (1 = pièce unique), décrémentée à la commande
+-- 5) Stock : le produit passe en "Vendu" UNIQUEMENT quand la commande est PAYÉE
 alter table products add column if not exists quantity int not null default 1;
 
-create or replace function reserve_product_stock() returns trigger
+-- Nettoyage des anciens déclencheurs (version précédente)
+drop trigger if exists trg_reserve_stock on orders;
+drop trigger if exists trg_restore_stock on orders;
+
+-- (a) Commander un produit déjà vendu est refusé
+create or replace function check_product_available() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  update products set quantity = quantity - 1 where id = new.product_id and quantity > 0;
-  if not found then raise exception 'produit_vendu'; end if;
+  if not exists (select 1 from products where id = new.product_id and quantity > 0) then
+    raise exception 'produit_vendu';
+  end if;
   return new;
 end $$;
-drop trigger if exists trg_reserve_stock on orders;
 create trigger trg_reserve_stock before insert on orders
-  for each row execute function reserve_product_stock();
+  for each row execute function check_product_available();
 
--- Commande annulée : le produit redevient disponible
-create or replace function restore_product_stock() returns trigger
+-- (b) Commande payée : -1 en stock ; si plus de stock, les autres commandes
+--     non payées de ce produit sont annulées automatiquement
+create or replace function on_order_paid() returns trigger
 language plpgsql security definer set search_path = public as $$
+declare q int;
 begin
-  if new.status = 'cancelled' and old.status is distinct from 'cancelled' then
+  if new.status = 'paid' and old.status is distinct from 'paid' then
+    update products set quantity = greatest(quantity - 1, 0) where id = new.product_id returning quantity into q;
+    if q = 0 then
+      update orders set status = 'cancelled'
+        where product_id = new.product_id and status = 'pending_payment' and id <> new.id;
+    end if;
+  end if;
+  -- Commande payée puis annulée (remboursement) : le produit redevient disponible
+  if new.status = 'cancelled' and old.status in ('paid', 'shipped') then
     update products set quantity = quantity + 1 where id = new.product_id;
   end if;
   return new;
 end $$;
-drop trigger if exists trg_restore_stock on orders;
 create trigger trg_restore_stock after update of status on orders
-  for each row execute function restore_product_stock();
+  for each row execute function on_order_paid();
