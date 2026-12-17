@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../config/fees.dart';
 import '../services/order_service.dart';
+import '../services/payment_service.dart';
 import '../services/shipping_label_service.dart';
 
 class OrdersPage extends StatefulWidget {
@@ -147,6 +148,17 @@ class _OrdersPageState extends State<OrdersPage> {
               OutlinedButton(onPressed: () => _change(o.id, 'delivered'), child: const Text('Marquer livrée')),
             if (!seller && o.status == 'shipped')
               OutlinedButton(onPressed: () => _change(o.id, 'delivered'), child: const Text('J\'ai bien reçu')),
+            if (!seller && o.status == 'pending_payment' && PaymentConfig.enabled)
+              FilledButton(
+                onPressed: () async {
+                  try {
+                    await PaymentService.pay(o.id);
+                  } catch (e) {
+                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+                  }
+                },
+                child: const Text('Payer maintenant'),
+              ),
             if (!seller && o.status == 'pending_payment')
               TextButton(
                 onPressed: () => _change(o.id, 'cancelled'),
