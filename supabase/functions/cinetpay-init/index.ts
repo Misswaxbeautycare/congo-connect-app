@@ -40,6 +40,10 @@ Deno.serve(async (req) => {
     await admin.from("orders").update({ payment_ref: transactionId, payment_amount: amount, payment_currency: currency })
       .eq("id", order.id);
 
+    // Texte vu par le client sur la page de paiement (sans caractères spéciaux # / $ _ &)
+    const name = String(order.products?.name ?? "").replace(/[#\/$_&]/g, " ").trim().slice(0, 40);
+    const description = `Achat sur CONNECT N GO${name ? " - " + name : ""} - paiement securise, le vendeur est paye apres reception du colis`;
+
     const notifyUrl = `${url}/functions/v1/cinetpay-notify`;
     const res = await fetch("https://api-checkout.cinetpay.com/v2/payment", {
       method: "POST",
@@ -50,7 +54,7 @@ Deno.serve(async (req) => {
         transaction_id: transactionId,
         amount,
         currency,
-        description: `Commande CONNECT N GO`,
+        description,
         notify_url: notifyUrl,
         return_url: Deno.env.get("RETURN_URL") ?? notifyUrl,
         channels: "MOBILE_MONEY",
