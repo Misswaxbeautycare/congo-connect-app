@@ -3,6 +3,7 @@ import '../config/fees.dart';
 import '../models/product.dart';
 import '../models/shop.dart';
 import '../services/order_service.dart';
+import '../services/payment_service.dart';
 
 class CheckoutPage extends StatefulWidget {
   final Product product;
@@ -35,13 +36,34 @@ class _CheckoutPageState extends State<CheckoutPage> {
     }
     setState(() => _loading = true);
     try {
-      await OrderService.createOrder(
+      final orderId = await OrderService.createOrder(
         product: widget.product,
         shop: widget.shop,
         deliveryAddress: _address.text.trim(),
         buyerPhone: _phone.text.trim(),
       );
       if (!mounted) return;
+      if (PaymentConfig.enabled) {
+        try {
+          final r = await PaymentService.pay(orderId);
+          if (!mounted) return;
+          await showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Paiement en cours'),
+              content: Text('Termine le paiement de ${r.amount} ${r.currency} dans la page Mobile Money. '
+                  'Ta commande passera en « payée » automatiquement dès que le paiement est confirmé.'),
+              actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+            ),
+          );
+        } catch (e) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text('$e. Ta commande est enregistrée : tu peux payer plus tard depuis « Mes achats ».')));
+        }
+        if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+        return;
+      }
       await showDialog(
         context: context,
         builder: (context) => AlertDialog(

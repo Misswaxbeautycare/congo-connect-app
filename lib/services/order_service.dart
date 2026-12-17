@@ -6,7 +6,7 @@ import 'notification_service.dart';
 
 class OrderService {
   /// Enregistre une commande. Le paiement est confirmé plus tard (webhook CinetPay).
-  static Future<void> createOrder({
+  static Future<String> createOrder({
     required Product product,
     required Shop shop,
     required String deliveryAddress,
@@ -18,7 +18,7 @@ class OrderService {
     final fee = Fees.serviceFee(item);
     final total = item + fee + product.shippingFee;
 
-    await supabase.from('orders').insert({
+    final inserted = await supabase.from('orders').insert({
       'product_id': product.id,
       'shop_id': shop.id,
       'buyer_id': userId,
@@ -29,10 +29,11 @@ class OrderService {
       'delivery_address': deliveryAddress,
       'buyer_phone': buyerPhone,
       'status': 'pending_payment',
-    });
+    }).select('id').single();
+    final orderId = inserted['id'] as String;
 
     final ownerId = shop.ownerId;
-    if (ownerId == null) return;
+    if (ownerId == null) return orderId;
     try {
       await NotificationService.notifyUser(
         userId: ownerId,
@@ -40,6 +41,7 @@ class OrderService {
         body: '${product.name} — à livrer : $deliveryAddress',
       );
     } catch (_) {}
+    return orderId;
   }
 }
 

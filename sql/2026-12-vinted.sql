@@ -101,3 +101,10 @@ begin
 end $$;
 create trigger trg_restore_stock after update of status on orders
   for each row execute function on_order_paid();
+
+-- 6) Paiement CinetPay : références de paiement sur les commandes
+alter table orders add column if not exists payment_ref text;
+alter table orders add column if not exists payment_amount numeric;
+alter table orders add column if not exists payment_currency text;
+alter table orders add column if not exists paid_at timestamptz;
+create index if not exists orders_payment_ref_idx on orders(payment_ref);
