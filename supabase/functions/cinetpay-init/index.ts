@@ -1,6 +1,8 @@
-// Crée le paiement CinetPay d'une commande et renvoie le lien de paiement.
+// Crée le paiement CinetPay (nouvelle API v1) d'une commande et renvoie le lien de paiement.
 // Secrets requis (Supabase > Edge Functions > Secrets) :
-//   CINETPAY_API_KEY, CINETPAY_SITE_ID, EUR_RATE (ex. 1.05 pour USD, voir CURRENCY), CURRENCY (USD ou CDF), RETURN_URL
+//   CINETPAY_API_KEY (sk_test_... ou sk_live_...), CINETPAY_API_PASSWORD,
+//   CURRENCY (USD ou CDF), EUR_RATE (ex. 1.05 pour USD), RETURN_URL
+// Optionnel : CINETPAY_BASE_URL (sinon déduit du préfixe de la clé : sk_test_ = sandbox, sk_live_ = production)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
@@ -14,9 +16,11 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const url = Deno.env.get("SUPABASE_URL")!;
-    const apikey = Deno.env.get("CINETPAY_API_KEY");
-    const siteId = Deno.env.get("CINETPAY_SITE_ID");
-    if (!apikey || !siteId) return json({ error: "paiement_non_configure" }, 503);
+    const apiKey = Deno.env.get("CINETPAY_API_KEY");
+    const apiPassword = Deno.env.get("CINETPAY_API_PASSWORD");
+    if (!apiKey || !apiPassword) return json({ error: "paiement_non_configure" }, 503);
+    const base = Deno.env.get("CINETPAY_BASE_URL") ??
+      (apiKey.startsWith("sk_live_") ? "https://api.cinetpay.co" : "https://api.cinetpay.net");
 
     const userClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
       global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
@@ -40,32 +44,43 @@ Deno.serve(async (req) => {
     await admin.from("orders").update({ payment_ref: transactionId, payment_amount: amount, payment_currency: currency })
       .eq("id", order.id);
 
-    // Texte vu par le client sur la page de paiement (sans caractères spéciaux # / $ _ &)
-    const name = String(order.products?.name ?? "").replace(/[#\/$_&]/g, " ").trim().slice(0, 40);
-    const description = `Achat sur CONNECT N GO${name ? " - " + name : ""} - paiement securise, le vendeur est paye apres reception du colis`;
-
-    const notifyUrl = `${url}/functions/v1/cinetpay-notify`;
-    const res = await fetch("https://api-checkout.cinetpay.com/v2/payment", {
+    // 1) Connexion : on échange clé + mot de passe API contre un jeton.
+    const loginRes = await fetch(`${base}/v1/oauth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ api_key: apiKey, api_password: apiPassword }),
+    });
+    const login = await loginRes.json();
+    const token = login?.access_token ?? login?.data?.access_token;
+    if (!token) return json({ error: "cinetpay_login", detail: login }, 502);
+
+    // 2) Création du paiement. Texte vu par le client sur la page de paiement.
+    const name = String(order.products?.name ?? "").replace(/[#\/$_&]/g, " ").trim().slice(0, 40);
+    const designation = `Achat sur CONNECT N GO${name ? " - " + name : ""} - paiement securise, le vendeur est paye apres reception du colis`;
+    const notifyUrl = `${url}/functions/v1/cinetpay-notify`;
+    const back = Deno.env.get("RETURN_URL") ?? notifyUrl;
+    const email = u.user.email ?? "client@connectngo.app";
+
+    const res = await fetch(`${base}/v1/payment`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({
-        apikey,
-        site_id: siteId,
-        transaction_id: transactionId,
-        amount,
         currency,
-        description,
-        notify_url: notifyUrl,
-        return_url: Deno.env.get("RETURN_URL") ?? notifyUrl,
-        channels: "MOBILE_MONEY",
+        merchant_transaction_id: transactionId,
+        amount,
         lang: "fr",
-        customer_name: "Client",
-        customer_surname: "CONNECT N GO",
-        metadata: order.id,
+        designation,
+        client_email: email,
+        client_first_name: "Client",
+        client_last_name: "CONNECT N GO",
+        success_url: back,
+        failed_url: back,
+        notify_url: notifyUrl,
+        direct_pay: false,
       }),
     });
     const body = await res.json();
-    const payUrl = body?.data?.payment_url;
+    const payUrl = body?.payment_url ?? body?.paymentUrl ?? body?.data?.payment_url ?? body?.data?.paymentUrl;
     if (!payUrl) return json({ error: "cinetpay", detail: body }, 502);
     return json({ payment_url: payUrl, amount, currency });
   } catch (e) {

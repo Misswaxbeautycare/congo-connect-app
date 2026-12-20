@@ -22,5 +22,5 @@ class Fees {
 
 /// Passe à true quand le paiement Mobile Money (CinetPay) est branché.
 class PaymentConfig {
-  static const bool enabled = false;
+  static const bool enabled = true;
 }
