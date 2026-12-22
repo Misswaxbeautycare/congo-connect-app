@@ -52,7 +52,11 @@ Deno.serve(async (req) => {
     });
     const login = await loginRes.json();
     const token = login?.access_token ?? login?.data?.access_token;
-    if (!token) return json({ error: "cinetpay_login", detail: login }, 502);
+    if (!token) {
+      let ip = "inconnue";
+      try { ip = (await (await fetch("https://api.ipify.org")).text()).trim(); } catch (_) {}
+      return json({ error: "cinetpay_login", detail: login, ip_sortante: ip }, 502);
+    }
 
     // 2) Création du paiement. Texte vu par le client sur la page de paiement.
     const name = String(order.products?.name ?? "").replace(/[#\/$_&]/g, " ").trim().slice(0, 40);
