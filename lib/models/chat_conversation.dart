@@ -1,7 +1,8 @@
 class ChatConversation {
   final String id;
-  final String shopId;
+  final String? shopId;
   final String clientId;
+  final String? title;
   final String? lastMessage;
   final DateTime? lastMessageAt;
   final String? shopName;
@@ -9,8 +10,9 @@ class ChatConversation {
 
   ChatConversation({
     required this.id,
-    required this.shopId,
+    this.shopId,
     required this.clientId,
+    this.title,
     this.lastMessage,
     this.lastMessageAt,
     this.shopName,
@@ -21,13 +23,14 @@ class ChatConversation {
     final shop = map['shops'] as Map?;
     return ChatConversation(
       id: map['id'] as String,
-      shopId: map['shop_id'] as String,
+      shopId: map['shop_id'] as String?,
+      title: map['title'] as String?,
       clientId: map['client_id'] as String,
       lastMessage: map['last_message'] as String?,
       lastMessageAt: map['last_message_at'] != null
           ? DateTime.tryParse(map['last_message_at'] as String)
           : null,
-      shopName: shop?['name'] as String?,
+      shopName: (shop?['name'] as String?) ?? (map['title'] as String?),
       shopCoverUrl: shop?['cover_url'] as String?,
     );
   }

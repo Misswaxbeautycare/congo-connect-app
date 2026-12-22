@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../services/ad_contact.dart';
 import '../models/property.dart';
 import '../widgets/report_dialog.dart';
 
@@ -17,18 +17,6 @@ class PropertyDetailPage extends StatelessWidget {
       _ => '/nuit',
     };
     return '${property.price!.toStringAsFixed(0)} €$unit';
-  }
-
-  Future<void> _call(BuildContext context) async {
-    if (property.phone == null || property.phone!.isEmpty) return;
-    final uri = Uri.parse('tel:${property.phone}');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Impossible de lancer l\'appel')),
-      );
-    }
   }
 
   @override
@@ -92,13 +80,12 @@ class PropertyDetailPage extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 24),
-                    if (property.phone != null && property.phone!.isNotEmpty)
-                      SizedBox(
+                    SizedBox(
                         width: double.infinity,
                         child: FilledButton.icon(
-                          onPressed: () => _call(context),
-                          icon: const Icon(Icons.call_outlined),
-                          label: const Text('Contacter le propriétaire'),
+                          onPressed: () => openAdChat(context, kind: 'property', adId: property.id, ownerId: property.ownerId, title: property.title),
+                          icon: const Icon(Icons.chat_bubble_outline),
+                          label: const Text('Envoyer un message'),
                           style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
                         ),
                       ),

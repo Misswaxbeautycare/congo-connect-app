@@ -5,6 +5,7 @@ class CommunityListing {
   final String? description;
   final List<String> imageUrls;
   final double? price;
+  final String? ownerId;
   final String contactName;
   final String contactPhone;
   final String? pickupLocation;
@@ -18,6 +19,7 @@ class CommunityListing {
     this.description,
     this.imageUrls = const [],
     this.price,
+    this.ownerId,
     required this.contactName,
     required this.contactPhone,
     this.pickupLocation,
@@ -35,6 +37,7 @@ class CommunityListing {
       description: map['description'] as String?,
       imageUrls: urls.isNotEmpty ? urls : (legacy != null && legacy.isNotEmpty ? [legacy] : const []),
       price: (map['price'] as num?)?.toDouble(),
+      ownerId: map['owner_id'] as String?,
       contactName: map['contact_name'] as String? ?? '',
       contactPhone: map['contact_phone'] as String? ?? '',
       pickupLocation: map['pickup_location'] as String?,

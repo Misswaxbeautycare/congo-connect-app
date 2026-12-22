@@ -25,6 +25,31 @@ class ChatService {
     return created['id'] as String;
   }
 
+  /// Conversation à propos d'une annonce (troc, don, immobilier) :
+  /// [kind] = 'listing' ou 'property'.
+  static Future<String> getOrCreateAdConversation({
+    required String kind,
+    required String adId,
+    required String ownerId,
+    required String title,
+  }) async {
+    final userId = supabase.auth.currentUser!.id;
+    final col = kind == 'property' ? 'property_id' : 'listing_id';
+    final existing = await supabase
+        .from('conversations')
+        .select('id')
+        .eq(col, adId)
+        .eq('client_id', userId)
+        .maybeSingle();
+    if (existing != null) return existing['id'] as String;
+    final created = await supabase
+        .from('conversations')
+        .insert({col: adId, 'owner_id': ownerId, 'client_id': userId, 'title': title})
+        .select('id')
+        .single();
+    return created['id'] as String;
+  }
+
   /// Toutes les conversations de l'utilisateur connecté : celles où il est
   /// client, et celles de ses boutiques (où il est le commerçant).
   static Future<List<ChatConversation>> getMyConversations() async {
@@ -35,8 +60,8 @@ class ChatService {
     final myShopIds = (myShops as List).map((s) => s['id'] as String).toList();
 
     final orFilter = myShopIds.isEmpty
-        ? 'client_id.eq.$userId'
-        : 'client_id.eq.$userId,shop_id.in.(${myShopIds.join(",")})';
+        ? 'client_id.eq.$userId,owner_id.eq.$userId'
+        : 'client_id.eq.$userId,owner_id.eq.$userId,shop_id.in.(${myShopIds.join(",")})';
 
     final response = await supabase
         .from('conversations')
@@ -49,7 +74,7 @@ class ChatService {
         .cast<Map<String, dynamic>>()
         .where((item) {
           final clientId = item['client_id'] as String?;
-          final ownerId = (item['shops'] as Map?)?['owner_id'] as String?;
+          final ownerId = ((item['shops'] as Map?)?['owner_id'] as String?) ?? (item['owner_id'] as String?);
           final otherId = userId == clientId ? ownerId : clientId;
           return otherId == null || !blocked.contains(otherId);
         })
@@ -63,12 +88,12 @@ class ChatService {
     if (userId == null) return null;
     final convo = await supabase
         .from('conversations')
-        .select('client_id, shops(owner_id)')
+        .select('client_id, owner_id, shops(owner_id)')
         .eq('id', conversationId)
         .maybeSingle();
     if (convo == null) return null;
     final clientId = convo['client_id'] as String?;
-    final ownerId = (convo['shops'] as Map?)?['owner_id'] as String?;
+    final ownerId = ((convo['shops'] as Map?)?['owner_id'] as String?) ?? (convo['owner_id'] as String?);
     return userId == clientId ? ownerId : clientId;
   }
 
@@ -108,12 +133,12 @@ class ChatService {
     try {
       final convo = await supabase
           .from('conversations')
-          .select('client_id, shop_id, shops(owner_id, name)')
+          .select('client_id, shop_id, owner_id, title, shops(owner_id, name)')
           .eq('id', conversationId)
           .single();
       final clientId = convo['client_id'] as String?;
-      final ownerId = (convo['shops'] as Map?)?['owner_id'] as String?;
-      final shopName = (convo['shops'] as Map?)?['name'] as String? ?? 'la boutique';
+      final ownerId = ((convo['shops'] as Map?)?['owner_id'] as String?) ?? (convo['owner_id'] as String?);
+      final shopName = ((convo['shops'] as Map?)?['name'] as String?) ?? (convo['title'] as String?) ?? 'la boutique';
       final recipientId = userId == clientId ? ownerId : clientId;
       if (recipientId != null && recipientId != userId && !await ModerationService.isBlockedBy(recipientId)) {
         await NotificationService.notifyUser(

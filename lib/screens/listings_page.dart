@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../services/ad_contact.dart';
 import '../models/community_listing.dart';
 import '../services/community_listing_service.dart';
 import '../widgets/location_row.dart';
@@ -32,17 +32,6 @@ class _ListingsPageState extends State<ListingsPage> {
       _future = CommunityListingService.getListings(widget.type);
     });
     await _future;
-  }
-
-  Future<void> _call(String phone) async {
-    final uri = Uri.parse('tel:$phone');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Impossible de lancer l\'appel')),
-      );
-    }
   }
 
   @override
@@ -160,13 +149,13 @@ class _ListingsPageState extends State<ListingsPage> {
                             SizedBox(
                               width: double.infinity,
                               child: FilledButton.icon(
-                                onPressed: () => _call(item.contactPhone),
+                                onPressed: () => openAdChat(context, kind: 'listing', adId: item.id, ownerId: item.ownerId, title: item.title),
                                 style: FilledButton.styleFrom(
                                   backgroundColor: const Color(0xFF102D55),
                                   padding: const EdgeInsets.symmetric(vertical: 12),
                                 ),
-                                icon: const Icon(Icons.call, size: 18),
-                                label: Text('Appeler ${item.contactPhone}'),
+                                icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                                label: const Text('Envoyer un message'),
                               ),
                             ),
                           ],

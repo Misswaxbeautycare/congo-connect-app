@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../services/ad_contact.dart';
 import '../models/community_listing.dart';
 import '../widgets/location_row.dart';
 
@@ -17,17 +17,6 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
   int _page = 0;
 
   bool get _isDon => widget.listing.type == 'don';
-
-  Future<void> _call() async {
-    final uri = Uri.parse('tel:${widget.listing.contactPhone}');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Impossible de lancer l\'appel')),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -128,10 +117,10 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton.icon(
-                        onPressed: _call,
+                        onPressed: () => openAdChat(context, kind: 'listing', adId: item.id, ownerId: item.ownerId, title: item.title),
                         style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
-                        icon: const Icon(Icons.call_outlined),
-                        label: const Text('Contacter'),
+                        icon: const Icon(Icons.chat_bubble_outline),
+                        label: const Text('Envoyer un message'),
                       ),
                     ),
                   ],
