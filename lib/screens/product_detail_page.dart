@@ -8,6 +8,7 @@ import '../services/chat_service.dart';
 import '../services/wallet_service.dart';
 import '../services/offer_service.dart';
 import '../widgets/favorite_heart.dart';
+import '../widgets/report_dialog.dart';
 import 'chat_conversation_page.dart';
 import 'checkout_page.dart';
 import 'login_page.dart';
@@ -228,13 +229,52 @@ class ProductDetailPage extends StatelessWidget {
                 ]),
               ),
             ),
-          if (!product.isSold && supabase.auth.currentUser != null && shop.ownerId != supabase.auth.currentUser!.id && price != null)
+          if (!product.isSold && shop.ownerId != supabase.auth.currentUser?.id)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: OutlinedButton.icon(
-                onPressed: () => _makeOffer(context),
-                icon: const Icon(Icons.local_offer_outlined, size: 18),
-                label: const Text('Faire une offre'),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Ça t\'intéresse ?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Container(
+                        height: 44,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.black26),
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        child: Row(children: [
+                          FavoriteHeart(itemType: 'product', itemId: product.id),
+                          const SizedBox(width: 2),
+                          const Text('Favori', style: TextStyle(fontSize: 13)),
+                        ]),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _openChat(context),
+                          icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                          label: const Text('Message'),
+                        ),
+                      ),
+                      if (price != null) ...[
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: supabase.auth.currentUser == null
+                                ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginPage()))
+                                : () => _makeOffer(context),
+                            icon: const Icon(Icons.local_offer_outlined, size: 18),
+                            label: const Text('Offre'),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
               ),
             ),
           const Divider(height: 1),
@@ -279,11 +319,22 @@ class ProductDetailPage extends StatelessWidget {
                 const Expanded(
                   child: Text(
                     'Achète en toute sécurité : tu paies dans l\'application et le vendeur '
-                    'n\'est payé qu\'une fois ta commande remise.',
-                    style: TextStyle(color: Colors.black54),
+                    'n\'est payé qu\'une fois ta commande remise.\n\n'
+                    'Attention : tout paiement ou échange effectué EN DEHORS de l\'application '
+                    'n\'est pas protégé et CONNECT N GO n\'en est pas responsable. '
+                    'Seules les ventes payées dans l\'application sont garanties.',
+                    style: TextStyle(color: Colors.black87, height: 1.4),
                   ),
                 ),
               ],
+            ),
+          ),
+          Center(
+            child: TextButton.icon(
+              onPressed: () => showReportDialog(context, itemType: 'shop', itemId: shop.id),
+              icon: const Icon(Icons.flag_outlined, size: 16, color: Colors.black45),
+              label: const Text('Signaler ce vendeur ou cette annonce',
+                  style: TextStyle(color: Colors.black45, fontSize: 12.5)),
             ),
           ),
           const SizedBox(height: 90),

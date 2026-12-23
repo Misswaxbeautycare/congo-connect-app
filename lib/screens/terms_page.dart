@@ -38,7 +38,7 @@ class TermsPage extends StatelessWidget {
           _Section(
             title: '5. Achats et paiements',
             body:
-                'Le prix payé par l\'acheteur comprend le prix du produit, les frais de livraison indiqués et des frais de service de la plateforme. Les paiements hors application ne sont pas protégés. Les paiements en ligne ne sont proposés que lorsqu\'ils sont disponibles dans l\'application.',
+                'Le prix payé par l\'acheteur comprend le prix du produit, les frais de livraison indiqués et des frais de service de la plateforme. Tout paiement ou échange effectué en dehors de l\'application n\'est pas protégé et CONNECT N GO n\'en est pas responsable : seules les ventes conclues et payées dans l\'application sont protégées. Les paiements en ligne ne sont proposés que lorsqu\'ils sont disponibles dans l\'application.',
           ),
           _Section(
             title: '6. Livraison',
@@ -48,7 +48,7 @@ class TermsPage extends StatelessWidget {
           _Section(
             title: '7. Signalement, suspension et exclusion',
             body:
-                'Tout contenu ou utilisateur peut être signalé. L\'équipe peut retirer un contenu, suspendre ou exclure un compte qui ne respecte pas ces règles, notamment en cas de fraude, de harcèlement ou de tentative de contournement de la plateforme.',
+                'Tout contenu ou utilisateur peut être signalé. L\'équipe peut retirer un contenu, suspendre ou exclure un compte qui ne respecte pas ces règles, notamment en cas de fraude, de non-respect des présentes conditions, de la politique de confidentialité ou des mentions légales, de harcèlement ou de tentative de contournement de la plateforme. Un vendeur exclu peut être banni définitivement, boutique et annonces retirées, et les sommes en attente peuvent être retenues le temps de l\'examen. Pour signaler un vendeur, utilise le bouton « Signaler » sur sa boutique ou sur le produit.',
           ),
           _Section(
             title: '8. Responsabilité',
